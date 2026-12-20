@@ -3,6 +3,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.</title>
 <meta name="description" content="A 30B coding model ran offline on my 24 GB laptop, then slowed 7x as context grew. Three measured fixes: 2x faster typing, 0.39 s resume, one bug.">
+<meta name="author" content="Shivang Goria">
+<meta name="theme-color" content="#101418">
 <link rel="canonical" href="https://shivanggoria.github.io/local-ai-coding-agent-laptop/">
 <meta property="og:type" content="article"><meta property="og:title" content="My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.">
 <meta property="og:description" content="A 30B coding model ran offline on my 24 GB laptop, then slowed 7x as context grew. Three measured fixes: 2x faster typing, 0.39 s resume, one bug.">
@@ -13,85 +15,182 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#14171a;--muted:#5b6470;--bg:#ffffff;--accent:#1d4f91;--line:#e3e6ea;--tint:#f3f5f8}
+:root{--ink:#14171a;--ink2:#101418;--muted:#5b6470;--bg:#fff;--accent:#1d4f91;--accent-l:#8fb5e8;--line:#e3e6ea;
+--tint:#f3f5f8;--sans:Archivo,"Segoe UI",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 "Source Serif 4",Georgia,serif;overflow-x:clip}
-main{max-width:680px;margin:0 auto;padding:28px 20px 96px}
-h1,h2,.dek,th,table,.byline{font-family:Archivo,"Segoe UI",system-ui,sans-serif}
-h1{font-size:2.35rem;line-height:1.08;font-weight:800;font-stretch:108%;margin:36px 0 12px;letter-spacing:-.015em}
-h2{font-size:1.32rem;line-height:1.25;font-weight:700;margin:56px 0 10px}
-.dek{font-size:1.15rem;line-height:1.45;color:var(--muted);margin:0 0 18px}
-p>em:only-child{font-family:Archivo,system-ui,sans-serif;font-style:normal;font-size:.85rem;color:var(--muted)}
-.cover{width:100%;height:auto;display:block;border-radius:6px}
-figure{margin:32px 0}figure img{width:100%;height:auto;display:block}
-.answer{display:block;background:var(--tint);padding:18px 20px;margin:28px 0 8px;font-size:1.02rem;line-height:1.6}
-table{width:100%;border-collapse:collapse;font-size:.86rem;margin:8px 0 28px;border-top:2px solid var(--ink)}
-th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td:not(:first-child),th:not(:first-child){white-space:nowrap}
-th{color:var(--muted);font-weight:600}td:last-child{color:var(--accent);font-weight:700}
-hr{border:0;border-top:1px solid var(--line);margin:40px 0}
-a{color:var(--accent);text-underline-offset:3px}li{margin:8px 0}strong{font-weight:700}
-@media (max-width:480px){body{font-size:18px}h1{font-size:1.85rem}table{font-size:.76rem}main{padding-top:16px}}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.72 var(--serif);overflow-x:clip;
+-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.col{max-width:680px;margin:0 auto;padding:0 22px}
+.wide{max-width:960px;margin:0 auto;padding:0 22px}
+p{margin:0 0 1.1em}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3,.kicker,.dek,.byline,.label,table,.method dt,.foot,.pull{font-family:var(--sans)}
+.label{font-size:.78rem;font-weight:700;color:var(--accent);margin:0 0 10px}
+
+/* progress line */
+.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:9}
+.progress span{display:block;height:100%;width:0;background:var(--accent-l)}
+
+/* opening band */
+.hero{background:var(--ink2);color:#f2f4f7;padding:56px 0 0}
+.kicker{font-size:.85rem;font-weight:700;color:var(--accent-l);margin:0 0 18px}
+h1{font-size:clamp(2.05rem,5.2vw,3.35rem);line-height:1.04;font-weight:800;font-stretch:106%;letter-spacing:-.02em;
+margin:0 0 20px;max-width:18ch;color:#fff}
+.dek{font-size:clamp(1.08rem,2.2vw,1.3rem);line-height:1.45;color:#b8c0cb;margin:0 0 22px;max-width:38ch}
+.byline{font-size:.88rem;color:#8d97a5;margin:0 0 36px}
+.cover{display:block;width:100%;height:auto;margin:0 auto;border-top:1px solid #252b33}
+
+/* short answer */
+.answer{padding:56px 0 8px}
+.lede{font-size:1.18rem;line-height:1.62;margin:0}
+
+/* key results */
+.band{padding:72px 0}
+.results-band{padding:56px 0 64px;background:var(--tint);margin-top:48px}
+.results tbody tr:hover{background:#e9edf3}
+.results-band h2{margin-top:0}
+table.results{width:100%;border-collapse:collapse;font-size:.95rem;border-top:2px solid var(--ink)}
+.results th,.results td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.results th{font-size:.8rem;color:var(--muted);font-weight:600}
+.results td:not(:first-child),.results th:not(:first-child){white-space:nowrap}
+.results td:last-child{color:var(--accent);font-weight:700}
+.results tbody tr:hover{background:var(--tint)}
+
+/* intro + contents */
+.intro{padding:8px 0 24px}
+.intro .col>p:first-child{font-size:1.24rem;line-height:1.6}
+.toc{margin:48px 0 0;padding:28px 0 0;border-top:1px solid var(--line)}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
+.toc li{margin:0;border-bottom:1px solid var(--line)}
+.toc a{display:block;padding:12px 0;font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--ink);
+text-decoration:none}
+.toc a:hover{color:var(--accent)}
+
+/* chapters */
+.chapter{padding:88px 0 24px;border-top:1px solid var(--line);margin-top:56px}
+.intro+.chapter{margin-top:40px}
+h2{font-size:clamp(1.6rem,3.4vw,2.15rem);line-height:1.15;font-weight:800;letter-spacing:-.012em;margin:0 0 26px}
+.pull{font-size:clamp(1.3rem,2.8vw,1.6rem);line-height:1.32;font-weight:700;letter-spacing:-.008em;
+margin:40px 0;color:var(--ink)}
+.pull strong{font-weight:inherit}
+figure.frame{margin:44px calc(50% - min(48vw,450px));background:var(--tint);padding:clamp(10px,3vw,36px)}
+figure.frame img{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.chapter ul,.notes ul{padding-left:1.1em}
+li{margin:0 0 .6em}
+
+/* takeaways */
+.dark{background:var(--ink2);color:#e9edf2;margin-top:88px}
+.dark h2{color:#fff}
+.dark ol{list-style:none;counter-reset:k;margin:0;padding:0}
+.dark li{counter-increment:k;position:relative;padding:20px 0 20px 56px;border-top:1px solid #29303a;margin:0}
+.dark li::before{content:counter(k);position:absolute;left:0;top:16px;font:800 1.7rem/1 var(--sans);
+color:var(--accent-l)}
+.dark strong{color:#fff}
+
+/* method, faq, notes */
+.tint{background:var(--tint)}
+.method{margin:0}
+.method div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 24px;padding:16px 0;
+border-top:1px solid #d9dee5}
+.method dt{font-size:.88rem;font-weight:700;padding-top:3px}
+.method dd{margin:0}
+.plain{border-top:1px solid var(--line)}
+.qa{padding:22px 0;border-top:1px solid var(--line)}
+.qa h3{font-size:1.1rem;line-height:1.35;margin:0 0 8px}
+.qa p{margin:0;color:#2b3036}
+.notes{margin-top:0}
+
+/* footer */
+.foot{padding:48px 0 72px;font-size:.9rem;color:var(--muted);border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px}
+
+@media (max-width:600px){
+body{font-size:18px}
+.hero{padding-top:40px}
+.band{padding:56px 0}
+.chapter{padding:64px 0 16px;margin-top:40px}
+.results thead{display:none}
+table.results,.results tbody{display:block}
+.results tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7.2em;gap:2px 12px;padding:16px 0;
+border-bottom:1px solid var(--line)}
+.results td{border:0;padding:0;font-size:.9rem}
+.results td:first-child{grid-column:1/-1;font-weight:600;margin-bottom:6px;white-space:normal}
+.results td:nth-child(2)::before{content:"Before";display:block;font-size:.72rem;color:var(--muted)}
+.results td:nth-child(3)::before{content:"After";display:block;font-size:.72rem;color:var(--muted)}
+.results td:last-child{align-self:end;font-size:1.05rem;text-align:right}
+.results tbody tr:hover{background:none}
+.method div{grid-template-columns:minmax(0,1fr)}
+figure.frame{margin:36px -22px}
+.dark li{padding-left:44px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head>
-<body><main><article>
-<img class="cover" src="figures/cover.png" alt="Cover: the slowdown most benchmarks miss. A 30B coding agent, offline, on a 24 GB thin-and-light. Line chart: stock speed falls with context; the new routine stays about 3.2× higher at 16,000 tokens." width="1600" height="900">
+<body><article>
+<div class="progress" aria-hidden="true"><span id="bar"></span></div>
+<header class="hero"><div class="wide">
+<p class="kicker">Local AI on an everyday laptop</p>
 <h1>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here's What Fixed It.</h1>
 <p class="dek">A 30B model on a 24 GB laptop with no graphics card. Three fixes, every number measured.</p>
-<p><em>By Shivang Goria · December 2026 · 6 min read</em></p>
-<aside class="answer"><strong>Short answer:</strong> On an everyday laptop (AMD Ryzen AI 9 HX 370, 24 GB RAM, no discrete GPU), a local coding agent running Qwen3-Coder-30B-A3B in llama.cpp slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three fixes recovered most of it. A CPU attention routine that reads shared memory once made generation 2.05× faster on real agent tasks. Saving the processed prompt to disk cut session resume from 141–194 seconds to 0.39 seconds. Fixing one harness bug cut total agent time by 32%.</aside>
-<h2 id="key-results">Key results</h2>
-<table><thead><tr><th>What I measured</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody><tr><td>Generation speed at 16,000 tokens of context</td><td>3.27 tok/s</td><td>10.35 tok/s</td><td>3.2× faster</td></tr><tr><td>Generation speed on real agent tasks</td><td>8.40 tok/s</td><td>17.25 tok/s</td><td>2.05× faster</td></tr><tr><td>Total time, 8 agent runs</td><td>4,732 s</td><td>2,557 s</td><td>46% less</td></tr><tr><td>Resuming an 18,000-token session</td><td>141–194 s</td><td>0.39 s</td><td>~400× faster</td></tr><tr><td>Same 24-step workload vs official llama.cpp</td><td>543 s</td><td>328 s</td><td>1.66× faster</td></tr><tr><td>30-run agent benchmark, harness bug fixed</td><td>3,979 s</td><td>2,719 s</td><td>32% less</td></tr></tbody></table>
-<hr>
+<p class="byline">By Shivang Goria · December 2026 · 6 min read</p>
+<img class="cover" src="figures/cover.png" alt="Cover: the slowdown most benchmarks miss. A 30B coding agent, offline, on a 24 GB thin-and-light. Line chart: stock speed falls with context; the new routine stays about 3.2× higher at 16,000 tokens." width="1600" height="900">
+</div></header>
+<section class="answer"><div class="col">
+<p class="label">Short answer</p>
+<p class="lede">On an everyday laptop (AMD Ryzen AI 9 HX 370, 24 GB RAM, no discrete GPU), a local coding agent running Qwen3-Coder-30B-A3B in llama.cpp slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three fixes recovered most of it. A CPU attention routine that reads shared memory once made generation 2.05× faster on real agent tasks. Saving the processed prompt to disk cut session resume from 141–194 seconds to 0.39 seconds. Fixing one harness bug cut total agent time by 32%.</p>
+</div></section>
+<section class="band results-band" id="key-results"><div class="wide">
+<h2>Key results</h2>
+<table class="results"><thead><tr><th>What I measured</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody><tr><td>Generation speed at 16,000 tokens of context</td><td>3.27 tok/s</td><td>10.35 tok/s</td><td>3.2× faster</td></tr><tr><td>Generation speed on real agent tasks</td><td>8.40 tok/s</td><td>17.25 tok/s</td><td>2.05× faster</td></tr><tr><td>Total time, 8 agent runs</td><td>4,732 s</td><td>2,557 s</td><td>46% less</td></tr><tr><td>Resuming an 18,000-token session</td><td>141–194 s</td><td>0.39 s</td><td>~400× faster</td></tr><tr><td>Same 24-step workload vs official llama.cpp</td><td>543 s</td><td>328 s</td><td>1.66× faster</td></tr><tr><td>30-run agent benchmark, harness bug fixed</td><td>3,979 s</td><td>2,719 s</td><td>32% less</td></tr></tbody></table>
+</div></section>
+<section class="intro"><div class="col">
 <p>I wanted an AI coding assistant that runs entirely on my own laptop, with no cloud service and no code leaving the machine.</p>
 <p>Not a 128 GB workstation. A 14-inch thin-and-light with 24 GB of memory and no separate graphics card, the kind of laptop a lot of people own.</p>
 <p>The model is <strong>Qwen3-Coder-30B-A3B</strong>. It has 30 billion parameters, but only about 3 billion work on each token, so it fits on a laptop. I used a 3-bit version, about 12 GB on disk.</p>
 <p>It worked on the first day. Then I saw that the further it got into a task, the slower it typed.</p>
-<h2 id="why-does-a-local-coding-agent-get-slower-as-it-works">Why does a local coding agent get slower as it works?</h2>
-<p>An agent reads files, runs commands and keeps everything in its working memory, the <em>context</em>. Real tasks pile up 5,000 to 30,000 tokens of it.</p>
-<figure><img src="figures/fig1_context_wall.png" alt="Line chart: stock llama.cpp on the laptop CPU generates 27.9 tokens per second with an empty conversation, 15.6 at 4,000 tokens, 10.6 at 8,000 and 3.9 at 16,000" loading="lazy"></figure>
-<p><strong>On this laptop, stock llama.cpp generated 27.9 tokens per second with an empty context and 3.9 at 16,000 tokens: 7× slower.</strong></p>
-<p>Most published speed numbers are measured with an empty context, at the left edge of that chart. A coding agent spends most of its time on the right.</p>
-<h2 id="what-causes-the-slowdown-on-a-laptop-cpu">What causes the slowdown on a laptop CPU?</h2>
-<p>For every token it writes, the model looks back over its whole context. That's <em>attention</em>, and the stored context is the <em>KV cache</em>.</p>
+<nav class="toc" aria-label="Contents"><p class="label">In this article</p><ol><li><a href="#why-does-a-local-coding-agent-get-slower-as-it-works">Why does a local coding agent get slower as it works?</a></li><li><a href="#what-causes-the-slowdown-on-a-laptop-cpu">What causes the slowdown on a laptop CPU?</a></li><li><a href="#how-do-you-make-llama-cpp-faster-at-long-context-on-a-cpu">How do you make llama.cpp faster at long context on a CPU?</a></li><li><a href="#does-the-speedup-hold-on-real-coding-tasks">Does the speedup hold on real coding tasks?</a></li><li><a href="#how-do-you-resume-a-long-ai-session-instantly">How do you resume a long AI session instantly?</a></li><li><a href="#how-does-it-compare-with-other-llama-cpp-engines">How does it compare with other llama.cpp engines?</a></li><li><a href="#why-would-an-agent-keep-working-after-it-s-done">Why would an agent keep working after it's done?</a></li></ol></nav>
+</div></section>
+<section class="chapter" id="why-does-a-local-coding-agent-get-slower-as-it-works"><div class="col"><p class="label">The problem</p><h2>Why does a local coding agent get slower as it works?</h2><p>An agent reads files, runs commands and keeps everything in its working memory, the <em>context</em>. Real tasks pile up 5,000 to 30,000 tokens of it.</p>
+<figure class="frame"><img src="figures/fig1_context_wall.png" alt="Line chart: stock llama.cpp on the laptop CPU generates 27.9 tokens per second with an empty conversation, 15.6 at 4,000 tokens, 10.6 at 8,000 and 3.9 at 16,000" loading="lazy"></figure>
+<p class="pull">On this laptop, stock llama.cpp generated 27.9 tokens per second with an empty context and 3.9 at 16,000 tokens: 7× slower.</p>
+<p>Most published speed numbers are measured with an empty context, at the left edge of that chart. A coding agent spends most of its time on the right.</p></div></section>
+<section class="chapter" id="what-causes-the-slowdown-on-a-laptop-cpu"><div class="col"><p class="label">The cause</p><h2>What causes the slowdown on a laptop CPU?</h2><p>For every token it writes, the model looks back over its whole context. That's <em>attention</em>, and the stored context is the <em>KV cache</em>.</p>
 <p>This model uses grouped-query attention: eight "readers" share one copy of the stored memory. But llama.cpp's CPU path for writing tokens didn't use the sharing. <strong>Each reader fetched the same memory separately: eight trips to slow RAM, every token.</strong></p>
-<figure><img src="figures/fig2_why_diagram.png" alt="Diagram: before, eight readers each fetch the stored conversation from slow main memory, 8 trips per token; after, it is read once into fast cache and shared with all eight, 1 trip per token" loading="lazy"></figure>
-<p>On a laptop, memory bandwidth sets the speed limit, and this code spent it eight times per token. That is why the line falls.</p>
-<h2 id="how-do-you-make-llama-cpp-faster-at-long-context-on-a-cpu">How do you make llama.cpp faster at long context on a CPU?</h2>
-<p>Fetch each piece of memory once, and let all eight readers use it while it's still in the processor's fast cache. I built a CPU attention routine that does exactly that.</p>
+<figure class="frame"><img src="figures/fig2_why_diagram.png" alt="Diagram: before, eight readers each fetch the stored conversation from slow main memory, 8 trips per token; after, it is read once into fast cache and shared with all eight, 1 trip per token" loading="lazy"></figure>
+<p>On a laptop, memory bandwidth sets the speed limit, and this code spent it eight times per token. That is why the line falls.</p></div></section>
+<section class="chapter" id="how-do-you-make-llama-cpp-faster-at-long-context-on-a-cpu"><div class="col"><p class="label">The fix</p><h2>How do you make llama.cpp faster at long context on a CPU?</h2><p>Fetch each piece of memory once, and let all eight readers use it while it's still in the processor's fast cache. I built a CPU attention routine that does exactly that.</p>
 <p>The idea isn't new: ik_llama.cpp, vLLM's CPU backend and at least one llama.cpp fork already group readers this way, and a pull request bringing it to mainstream llama.cpp for F16 caches (<a href="https://github.com/ggml-org/llama.cpp/pull/35128">#35128</a>, by another contributor) is in review. My part was measuring the effect on agent work on a laptop, including the 8-bit cache that pull request doesn't cover.</p>
-<figure><img src="figures/fig3_kernel_speedup.png" alt="Grouped bar chart: tokens per second, stock vs the new routine. At 4,000 tokens 8.48 vs 15.08 (1.8×); at 8,000, 5.17 vs 13.57 (2.6×); at 16,000, 3.27 vs 10.35 (3.2×)" loading="lazy"></figure>
-<p><strong>The gain grows with context: 1.8× at 4,000 tokens and 3.2× at 16,000.</strong></p>
+<figure class="frame"><img src="figures/fig3_kernel_speedup.png" alt="Grouped bar chart: tokens per second, stock vs the new routine. At 4,000 tokens 8.48 vs 15.08 (1.8×); at 8,000, 5.17 vs 13.57 (2.6×); at 16,000, 3.27 vs 10.35 (3.2×)" loading="lazy"></figure>
+<p class="pull">The gain grows with context: 1.8× at 4,000 tokens and 3.2× at 16,000.</p>
 <p>A faster routine is only useful if the answers stay the same, so I checked two things:</p>
-<ul><li><strong>All 6,163 of llama.cpp's attention tests pass.</strong> When I broke the routine on purpose, 315 failed, so the tests can catch a problem.</li><li><strong>The output matches.</strong> Over an 8,192-token text, the difference in the model's word probabilities was the same size as its own run-to-run noise.</li></ul>
-<h2 id="does-the-speedup-hold-on-real-coding-tasks">Does the speedup hold on real coding tasks?</h2>
-<p>I ran the actual agent on real tasks, alternating old and new:</p>
-<figure><img src="figures/fig4_agent_tasks.png" alt="Two bar charts on real coding-agent tasks: typing speed 8.4 vs 17.25 tokens per second (2.05× faster); total time for 8 agent runs 4,732 s vs 2,557 s (46% less waiting)" loading="lazy"></figure>
-<p><strong>Generation was 2.05× faster, and total time fell by 46%.</strong> Tasks passed: 3 of 8 with the new routine and 4 of 8 without, a difference too small to mean anything at 8 runs each.</p>
-<h2 id="how-do-you-resume-a-long-ai-session-instantly">How do you resume a long AI session instantly?</h2>
-<p>Before writing anything, a model must read the whole conversation. Re-reading 18,000 tokens took two to three minutes every time I restarted.</p>
+<ul><li><strong>All 6,163 of llama.cpp's attention tests pass.</strong> When I broke the routine on purpose, 315 failed, so the tests can catch a problem.</li><li><strong>The output matches.</strong> Over an 8,192-token text, the difference in the model's word probabilities was the same size as its own run-to-run noise.</li></ul></div></section>
+<section class="chapter" id="does-the-speedup-hold-on-real-coding-tasks"><div class="col"><p class="label">Real work</p><h2>Does the speedup hold on real coding tasks?</h2><p>I ran the actual agent on real tasks, alternating old and new:</p>
+<figure class="frame"><img src="figures/fig4_agent_tasks.png" alt="Two bar charts on real coding-agent tasks: typing speed 8.4 vs 17.25 tokens per second (2.05× faster); total time for 8 agent runs 4,732 s vs 2,557 s (46% less waiting)" loading="lazy"></figure>
+<p class="pull">Generation was 2.05× faster, and total time fell by 46%.</p>
+<p>Tasks passed: 3 of 8 with the new routine and 4 of 8 without, a difference too small to mean anything at 8 runs each.</p></div></section>
+<section class="chapter" id="how-do-you-resume-a-long-ai-session-instantly"><div class="col"><p class="label">Resuming</p><h2>How do you resume a long AI session instantly?</h2><p>Before writing anything, a model must read the whole conversation. Re-reading 18,000 tokens took two to three minutes every time I restarted.</p>
 <p>That reading produces the same stored memory every time. So I saved it to disk, like a game save.</p>
-<figure><img src="figures/fig5_cache_restore.png" alt="Bar chart: resuming an 18,000-token conversation by re-reading it takes 141–194 seconds; loading the saved memory from disk takes 0.39 seconds, about 400× faster" loading="lazy"></figure>
-<p><strong>Resume time fell from 141–194 seconds to 0.39 seconds.</strong> The file is 1.42 GB. I then put everything that never changes at the start of the agent's prompt, byte for byte identical, so the saved reading can be reused.</p>
-<h2 id="how-does-it-compare-with-other-llama-cpp-engines">How does it compare with other llama.cpp engines?</h2>
-<p>I recorded one 24-step agent session and replayed it on four engines:</p>
-<figure><img src="figures/fig6_engines.png" alt="Horizontal bar chart: the same recorded agent workload on four engines. Official llama.cpp release 543 s; ik_llama.cpp 352 s; mine, CPU only 395 s; mine, CPU plus built-in GPU, tuned 328 s" loading="lazy"></figure>
-<p>My final setup lets the built-in graphics chip handle reading new input and the CPU handle writing. <strong>It's 1.66× faster than the official llama.cpp release.</strong> Against ik_llama.cpp, a fork built for CPU speed, the margin is 1.07× in a single replay, which I count as a tie.</p>
-<h2 id="why-would-an-agent-keep-working-after-it-s-done">Why would an agent keep working after it's done?</h2>
-<p>To test the agent itself, I built a 15-task benchmark with automatic pass/fail checks. The agent kept solving a task, then carrying on until it hit its 20-step limit.</p>
+<figure class="frame"><img src="figures/fig5_cache_restore.png" alt="Bar chart: resuming an 18,000-token conversation by re-reading it takes 141–194 seconds; loading the saved memory from disk takes 0.39 seconds, about 400× faster" loading="lazy"></figure>
+<p class="pull">Resume time fell from 141–194 seconds to 0.39 seconds.</p>
+<p>The file is 1.42 GB. I then put everything that never changes at the start of the agent's prompt, byte for byte identical, so the saved reading can be reused.</p></div></section>
+<section class="chapter" id="how-does-it-compare-with-other-llama-cpp-engines"><div class="col"><p class="label">Side by side</p><h2>How does it compare with other llama.cpp engines?</h2><p>I recorded one 24-step agent session and replayed it on four engines:</p>
+<figure class="frame"><img src="figures/fig6_engines.png" alt="Horizontal bar chart: the same recorded agent workload on four engines. Official llama.cpp release 543 s; ik_llama.cpp 352 s; mine, CPU only 395 s; mine, CPU plus built-in GPU, tuned 328 s" loading="lazy"></figure>
+<p>My final setup lets the built-in graphics chip handle reading new input and the CPU handle writing. <strong>It's 1.66× faster than the official llama.cpp release.</strong> Against ik_llama.cpp, a fork built for CPU speed, the margin is 1.07× in a single replay, which I count as a tie.</p></div></section>
+<section class="chapter" id="why-would-an-agent-keep-working-after-it-s-done"><div class="col"><p class="label">The harness</p><h2>Why would an agent keep working after it's done?</h2><p>To test the agent itself, I built a 15-task benchmark with automatic pass/fail checks. The agent kept solving a task, then carrying on until it hit its 20-step limit.</p>
 <p>The cause: before accepting "I'm done", my harness runs the tests, and <strong>it was looking for them in the wrong folder.</strong> It found none, so it rejected every "done".</p>
-<figure><img src="figures/fig7_finish_bug.png" alt="Two bar charts: runs stuck until the 20-step limit fell from 12 of 30 to 6; total time for 30 runs fell from 3,979 s to 2,719 s" loading="lazy"></figure>
-<p><strong>Fixing it cut total time by 32%</strong> (95% confidence interval: 16–49%). It also cost something: two tasks that used to pass now failed: a new "finish once tests pass" instruction made the agent stop early on a question with no tests. I'm fixing that and re-measuring.</p>
-<h2 id="what-should-you-do-if-you-run-an-llm-on-a-laptop">What should you do if you run an LLM on a laptop?</h2>
-<ol><li><strong>Measure at the context length you actually use.</strong> Empty-context speed says little about agents.</li><li><strong>Treat memory bandwidth as your budget.</strong> Wasted memory trips are usually what's slow.</li><li><strong>Save long prompts' processed state to disk.</strong> Minutes become under a second.</li><li><strong>Keep the fixed part of your prompt byte-identical</strong> so that saved state can be reused.</li><li><strong>Check what your harness tells the model</strong> before blaming the model.</li></ol>
-<h2 id="how-this-was-measured">How this was measured</h2>
-<ul><li><strong>Hardware:</strong> Asus Vivobook S14, AMD Ryzen AI 9 HX 370, Radeon 890M, 24 GB LPDDR5x, on AC power.</li><li><strong>Model and engine:</strong> Qwen3-Coder-30B-A3B (UD-IQ3_XXS, 12 GB), llama.cpp build b13267 with my patch, toggled by a switch.</li><li><strong>Speed tests:</strong> the same program with the routine on or off, 2 repetitions per point.</li><li><strong>Agent tests:</strong> 4 tasks × 2 runs per arm, in alternating order. Resume: 3 repetitions. Engine replay: 1 replay per engine.</li><li><strong>Benchmark:</strong> 15 tasks × 2 seeds, paired, with a bootstrap 95% confidence interval.</li></ul>
-<h2 id="faq">FAQ</h2>
-<p><strong>Can a 30B model run on a laptop with 24 GB of RAM?</strong><br>Yes, if it is a mixture-of-experts model. Qwen3-Coder-30B-A3B uses about 3 billion parameters per token, and a 3-bit version is about 12 GB.</p>
-<p><strong>How fast is a local coding model on a Ryzen AI 9 HX 370 laptop?</strong><br>In my tests, stock llama.cpp generated 27.9 tokens per second with an empty context and 3.9 at 16,000 tokens. With the new attention routine it generated 10.35 at 16,000 tokens, and averaged 17.25 on real agent tasks.</p>
-<p><strong>Why is llama.cpp slow at long context on a CPU?</strong><br>In my case, the CPU path for writing tokens re-read the shared KV cache once per query head instead of once per group, which wasted memory bandwidth.</p>
-<p><strong>Does the faster routine change the model's answers?</strong><br>No measurable change. It passes all 6,163 of llama.cpp's attention tests, and output probabilities differ no more than run-to-run noise.</p>
-<p><strong>Do I need a GPU to run a local coding agent?</strong><br>Not for this setup. Everything ran on the laptop's CPU and built-in graphics, with no discrete GPU.</p>
-<p><strong>Is grouped attention on CPU a new idea?</strong><br>No. ik_llama.cpp and vLLM's CPU backend already do it, and a llama.cpp pull request for F16 caches is in review. This article measures what it does for a coding agent on a mainstream laptop.</p>
-<h2 id="honest-notes">Honest notes</h2>
-<ul><li><strong>What's not new:</strong> grouped attention and prompt caching are both known. My part was building it for this kind of laptop, including 8-bit caches, and measuring it on real agent work, including what didn't go my way.</li><li><strong>Small samples, one machine.</strong> Where a result could be noise, I've said so. Your hardware will differ.</li><li><strong>How this was made:</strong> AI coding agents did most of the engineering and research. I set the direction, questioned the results and checked them. Every number comes from a logged measurement, not a model's summary.</li></ul>
-</article></main></body></html>
+<figure class="frame"><img src="figures/fig7_finish_bug.png" alt="Two bar charts: runs stuck until the 20-step limit fell from 12 of 30 to 6; total time for 30 runs fell from 3,979 s to 2,719 s" loading="lazy"></figure>
+<p><strong>Fixing it cut total time by 32%</strong> (95% confidence interval: 16–49%). It also cost something. Two tasks that used to pass now failed, because a new "finish once tests pass" instruction made the agent stop early on a question with no tests. I'm fixing that and re-measuring.</p></div></section>
+<section class="band dark" id="what-should-you-do-if-you-run-an-llm-on-a-laptop"><div class="col"><h2>What should you do if you run an LLM on a laptop?</h2><ol><li><strong>Measure at the context length you actually use.</strong> Empty-context speed says little about agents.</li><li><strong>Treat memory bandwidth as your budget.</strong> Wasted memory trips are usually what's slow.</li><li><strong>Save long prompts' processed state to disk.</strong> Minutes become under a second.</li><li><strong>Keep the fixed part of your prompt byte-identical</strong> so that saved state can be reused.</li><li><strong>Check what your harness tells the model</strong> before blaming the model.</li></ol></div></section>
+<section class="band tint" id="how-this-was-measured"><div class="col"><h2>How this was measured</h2><dl class="method"><div><dt>Hardware</dt><dd>Asus Vivobook S14, AMD Ryzen AI 9 HX 370, Radeon 890M, 24 GB LPDDR5x, on AC power.</dd></div><div><dt>Model and engine</dt><dd>Qwen3-Coder-30B-A3B (UD-IQ3_XXS, 12 GB), llama.cpp build b13267 with my patch, toggled by a switch.</dd></div><div><dt>Speed tests</dt><dd>The same program with the routine on or off, 2 repetitions per point.</dd></div><div><dt>Agent tests</dt><dd>4 tasks × 2 runs per arm, in alternating order. Resume: 3 repetitions. Engine replay: 1 replay per engine.</dd></div><div><dt>Benchmark</dt><dd>15 tasks × 2 seeds, paired, with a bootstrap 95% confidence interval.</dd></div></dl></div></section>
+<section class="band plain" id="faq"><div class="col"><h2>Frequently asked questions</h2><div class="faq"><div class="qa"><h3>Can a 30B model run on a laptop with 24 GB of RAM?</h3><p>Yes, if it is a mixture-of-experts model. Qwen3-Coder-30B-A3B uses about 3 billion parameters per token, and a 3-bit version is about 12 GB.</p></div><div class="qa"><h3>How fast is a local coding model on a Ryzen AI 9 HX 370 laptop?</h3><p>In my tests, stock llama.cpp generated 27.9 tokens per second with an empty context and 3.9 at 16,000 tokens. With the new attention routine it generated 10.35 at 16,000 tokens, and averaged 17.25 on real agent tasks.</p></div><div class="qa"><h3>Why is llama.cpp slow at long context on a CPU?</h3><p>In my case, the CPU path for writing tokens re-read the shared KV cache once per query head instead of once per group, which wasted memory bandwidth.</p></div><div class="qa"><h3>Does the faster routine change the model's answers?</h3><p>No measurable change. It passes all 6,163 of llama.cpp's attention tests, and output probabilities differ no more than run-to-run noise.</p></div><div class="qa"><h3>Do I need a GPU to run a local coding agent?</h3><p>Not for this setup. Everything ran on the laptop's CPU and built-in graphics, with no discrete GPU.</p></div><div class="qa"><h3>Is grouped attention on CPU a new idea?</h3><p>No. ik_llama.cpp and vLLM's CPU backend already do it, and a llama.cpp pull request for F16 caches is in review. This article measures what it does for a coding agent on a mainstream laptop.</p></div></div></div></section>
+<section class="band tint notes" id="honest-notes"><div class="col"><h2>Honest notes</h2><ul><li><strong>What's not new:</strong> grouped attention and prompt caching are both known. My part was building it for this kind of laptop, including 8-bit caches, and measuring it on real agent work, including what didn't go my way.</li><li><strong>Small samples, one machine.</strong> Where a result could be noise, I've said so. Your hardware will differ.</li><li><strong>How this was made:</strong> AI coding agents did most of the engineering and research. I set the direction, questioned the results and checked them. Every number comes from a logged measurement, not a model's summary.</li></ul></div></section>
+<footer class="foot"><div class="col">
+<p>Written by Shivang Goria. Measured on one laptop in December 2026.</p>
+<p><a href="https://shivanggoria.github.io/">More experiments</a></p>
+</div></footer>
+</article>
+<script>{const b=document.getElementById('bar');const f=()=>{const h=document.documentElement;
+const p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);b.style.width=(Math.min(1,Math.max(0,p))*100)+'%'};
+addEventListener('scroll',f,{passive:true});f()}</script>
+</body></html>
