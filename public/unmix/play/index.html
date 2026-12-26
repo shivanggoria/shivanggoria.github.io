@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unmix: a particle simulation that runs backwards exactly</title>
+<meta name="description" content="24,000 colliding grains scatter a picture, then run backwards until every grain is where it started.">
+<link rel="canonical" href="https://shivanggoria.vercel.app/unmix/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Shivang Goria"><meta property="og:title" content="Unmix: a particle simulation that runs backwards exactly"><meta property="og:description" content="24,000 colliding grains scatter a picture, then run backwards until every grain is where it started."><meta property="og:url" content="https://shivanggoria.vercel.app/unmix/"><meta property="og:image" content="https://shivanggoria.vercel.app/og/unmix.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000"><meta name="author" content="Shivang Goria"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#f3ece2;--soft:#b5aca1;--line:#3a3430;--hot:#ffce5c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame{position:relative;min-height:0;width:100%;height:100%;display:grid;place-items:center;container-type:size}
+#box{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh*9/16));aspect-ratio:9/16;background:#050505}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#tag{position:absolute;left:10px;top:10px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.6);font-size:13px;font-variant-numeric:tabular-nums;color:var(--hot);pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#000;z-index:3;padding:24px}
+#bar{width:100%;max-width:560px;min-height:128px;padding:10px 16px 12px;display:grid;gap:8px;align-content:center}
+#say{font-size:15px;min-height:44px;display:block;text-wrap:balance}
+#say b{color:var(--hot);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#171412;color:var(--ink);cursor:pointer}
+button.hot{background:var(--hot);border-color:var(--hot);color:#241a05}
+button:disabled{opacity:.45}
+button:focus-visible,canvas:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.grow{flex:1 1 auto}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:94%;background:#12100e;color:var(--ink);border-radius:18px 18px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.in{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+h2{font-size:20px;line-height:1.25}
+.in p{color:var(--soft);font-size:15px}.in p b{color:var(--ink)}
+@media (min-width:700px){dialog{margin:auto;border-radius:18px}}
+@media (max-height:560px){#bar{min-height:0}#say{min-height:0}}
+.more{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px;-webkit-mask:linear-gradient(90deg,#0000,#000 16px,#000 calc(100% - 26px),#0000);mask:linear-gradient(90deg,#0000,#000 16px,#000 calc(100% - 26px),#0000)}.more button{flex:none!important}html,body{background:#060407}
+#box{border-radius:6px;box-shadow:0 0 80px #0008}</style>
+<link rel="stylesheet" href="/fx/play.css"><script src="/fx/fx.js"></script><script src="/fx/grains.js"></script>
+</head>
+<body>
+<canvas id="back" width="18" height="32" aria-hidden="true"></canvas>
+<main id="stage">
+ <div id="frame"><div id="box">
+  <canvas id="cv" tabindex="0" role="img" aria-label="Grains that form a picture, melt into chaos and rewind. Drag to stir."></canvas>
+  <div id="tag">time 0.0 s</div>
+  <div id="load"><b>Laying out 24,000 grains…</b></div>
+ </div></div>
+ <div id="bar">
+  <div id="say" aria-live="polite"></div>
+  <div class="row">
+   <button id="bMelt" class="hot grow" disabled>Melt</button>
+   <button id="bRew" class="grow" disabled>Rewind</button>
+  </div>
+  <div class="row more">
+   <button id="bBreak" class="grow" disabled>Touch one grain, then rewind</button>
+   <button id="bStir" class="grow" disabled>Share my stir</button>
+   <button id="bNum" class="grow" disabled>Try decimals</button>
+   <button id="bPhoto" class="grow">My photo</button>
+   <button id="bGift" class="grow">Send a message</button>
+   <button id="bHow">How?</button>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+ </div>
+</main>
+<dialog id="dGift" aria-labelledby="hGift"><div class="in">
+ <h2 id="hGift">Send a message that unmixes</h2>
+ <p>Type up to three short lines. The link opens on scattered grains. Pressing <b>Rewind</b>, runs them back into your message. <b>It isn't private:</b> the words travel inside the link, so anyone holding the link can read them.</p>
+ <textarea id="gtext" maxlength="40" aria-label="Your message" style="font:inherit;font-size:18px;width:100%;min-height:90px;padding:10px;border-radius:10px;border:1px solid #3a3430;background:#000;color:#f3ece2;resize:none">HAPPY
+NEW
+YEAR</textarea>
+ <div class="row"><button class="grow" id="gClose">Close</button><button class="hot grow" id="gMake">Make the link</button></div>
+ <p id="gOut" hidden></p>
+</div></dialog>
+<dialog id="dStir" aria-labelledby="hStir"><div class="in">
+ <h2 id="hStir">Your stir, as a link</h2>
+ <p>This link carries the path of your finger. Whoever opens it watches the same grains melt under <b>your</b> stirring and gets the same dust, grain for grain, with the same print as yours. Then they can rewind it.</p>
+ <textarea id="sOut" readonly aria-label="The link" style="font:inherit;font-size:12px;width:100%;min-height:110px;padding:10px;border-radius:10px;border:1px solid #3a3430;background:#000;color:#f3ece2;resize:none"></textarea>
+ <p id="sNote"></p>
+ <div class="row"><button class="grow" id="sClose">Close</button><button class="hot grow" id="sCopy">Copy link</button></div>
+</div></dialog>
+<dialog id="dHow" aria-labelledby="hHow"><div class="in">
+ <h2 id="hHow">Why can this be undone?</h2>
+ <p><b>The grains are 24,000 soft discs that bump into each other.</b> The rule that moves them uses only the positions they have right now, so it can be run backwards as easily as forwards.</p>
+ <p><b>Why decimals fail.</b> If a computer stores positions as ordinary decimals, every step rounds a little, and in a chaotic crowd that rounding grows until the rewind lands somewhere else. This page keeps every position as a whole number of tiny steps, so nothing is ever rounded away. Press <b>Try decimals</b> to run the same code with decimals.</p>
+ <p><b>The idea is old.</b> Levesque and Verlet described whole-number reversible dynamics in 1993, and Jos Stam published an exact bitwise reversible integrator. The classic physical version is the dye in thick syrup that unmixes when you turn the handle back.</p>
+ <p><b>Moving one grain stops the rewind.</b> A thousandth of a grain's width is enough: the collisions amplify it until no grain is where the rewind expects it.</p>
+ <p><b>Check it yourself.</b> The tag on the picture shows a <b>print</b>: eight letters and digits computed from every position of every grain. At <b>4.5 s</b> (the pause after melting) the untouched run should read <code>e70caf0f</code>, and at time 0 it reads <code>d93ff670</code>; a tick appears when it matches. The same rules were run again in two programs written separately, one in Python and one in C# on a different runtime, and all 24,000 grains agreed to the last bit at steps 1, 60 and 270. Whole-number steps and plain adding, multiplying and square roots give the same answer on every phone, in theory. <b>Not yet tested on a real phone, Safari or Firefox.</b> </p>
+ <p id="hStats"></p>
+ <button class="hot" id="hClose">Close</button>
+</div></dialog>
+<script>
+// Exactly reversible grain gas. Integer (fixed-point) Verlet: x[n+1]=2x[n]-x[n-1]+A(x[n]).  Reverse: x[n-1]=2x[n]-x[n+1]+A(x[n]).
+// A() is any deterministic function of the current positions (and the step number), so the inverse is exact, bit for bit.
+function RCore(P){
+const W=P.W,H=P.H,N=P.N,R=P.R,K=P.K,KW=P.KW,DT=P.DT,SCL=P.SCL,D=2*R;
+const cols=Math.floor(W/D),rows=Math.floor(H/D),cw=W/cols,ch=H/rows,nc=cols*rows;
+const head=new Int32Array(nc+2),cnt=new Int32Array(nc+1),ord=new Int32Array(N),cel=new Int32Array(N);
+const fx=new Float64Array(N),fy=new Float64Array(N),sx=new Float64Array(N),sy=new Float64Array(N),ux=new Float64Array(N),uy=new Float64Array(N);
+const FL=!!P.float,AT=FL?Float64Array:Int32Array,ACC=DT*DT*SCL, INV=1/SCL;
+function state(){return{n:0,x:new AT(N),y:new AT(N),px:new AT(N),py:new AT(N)}}
+function init(img){ // img(u,v)->[r,g,b] gives colour; grains start on a lattice, with seeded velocities
+ let a=P.seed|0;const rnd=()=>{a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+ const S=state(),col=new Uint8Array(N*3),c=Math.ceil(Math.sqrt(N*W/H)),r=Math.ceil(N/c);
+ for(let i=0;i<N;i++){const X=((i%c)+.5)*W/c,Y=((i/c|0)+.5)*H/r;S.x[i]=FL?X*SCL:Math.round(X*SCL);S.y[i]=FL?Y*SCL:Math.round(Y*SCL);
+  const vx=(rnd()+rnd()+rnd()+rnd()-2)*1.732*P.V,vy=(rnd()+rnd()+rnd()+rnd()-2)*1.732*P.V;
+  S.px[i]=S.x[i]-(FL?vx*DT*SCL:Math.round(vx*DT*SCL));S.py[i]=S.y[i]-(FL?vy*DT*SCL:Math.round(vy*DT*SCL));
+  if(img){const q=img(X/W,Y/H);col[i*3]=q[0];col[i*3+1]=q[1];col[i*3+2]=q[2]}}
+ return{S,col}}
+// acceleration (in fixed-point ticks) from current positions; extra(n,xs,ys,fx,fy) lets the user's stirring add force
+function accel(S,extra){const{x,y}=S;cnt.fill(0);
+ for(let i=0;i<N;i++){const X=x[i]*INV,Y=y[i]*INV;ux[i]=X;uy[i]=Y;let a=X/cw|0,b=Y/ch|0;if(a<0)a=0;else if(a>=cols)a=cols-1;if(b<0)b=0;else if(b>=rows)b=rows-1;const c=b*cols+a;cel[i]=c;cnt[c]++}
+ let s=0;for(let c=0;c<nc;c++){head[c]=s;s+=cnt[c];cnt[c]=head[c]}head[nc]=s;head[nc+1]=s;
+ for(let i=0;i<N;i++){const q=cnt[cel[i]]++;ord[q]=i;sx[q]=ux[i];sy[q]=uy[i]}
+ fx.fill(0);fy.fill(0);const D2=D*D;
+ for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++){const c=cy*cols+cx,a1=head[c+1];
+  for(let p=head[c];p<a1;p++){const X=sx[p],Y=sy[p];let ax=0,ay=0;
+   for(let q=p+1,e=cx+1<cols?head[c+2]:a1;q<e;q++){const dx=X-sx[q],dy=Y-sy[q],d2=dx*dx+dy*dy;if(d2<D2&&d2>0){const d=Math.sqrt(d2),f=K*(D-d)/d;ax+=f*dx;ay+=f*dy;fx[q]-=f*dx;fy[q]-=f*dy}}
+   if(cy+1<rows){const b=c+cols;for(let q=head[cx>0?b-1:b],e=head[cx+1<cols?b+2:b+1];q<e;q++){const dx=X-sx[q],dy=Y-sy[q],d2=dx*dx+dy*dy;if(d2<D2&&d2>0){const d=Math.sqrt(d2),f=K*(D-d)/d;ax+=f*dx;ay+=f*dy;fx[q]-=f*dx;fy[q]-=f*dy}}}
+   fx[p]+=ax;fy[p]+=ay}}
+ // soft walls (conservative)
+ for(let q=0;q<N;q++){const X=sx[q],Y=sy[q];let a=0,b=0;if(X<R)a=KW*(R-X);else if(X>W-R)a=-KW*(X-(W-R));if(Y<R)b=KW*(R-Y);else if(Y>H-R)b=-KW*(Y-(H-R));fx[q]+=a;fy[q]+=b}
+ if(extra)extra(S.n,fx,fy,sx,sy);
+ const ax=S.ax||(S.ax=new AT(N)),ay=S.ay||(S.ay=new AT(N));
+ for(let q=0;q<N;q++){const i=ord[q];ax[i]=FL?fx[q]*ACC:Math.round(fx[q]*ACC);ay[i]=FL?fy[q]*ACC:Math.round(fy[q]*ACC)}}
+function forward(S,extra){accel(S,extra);const{x,y,px,py,ax,ay}=S;for(let i=0;i<N;i++){const nx=2*x[i]-px[i]+ax[i],ny=2*y[i]-py[i]+ay[i];px[i]=x[i];py[i]=y[i];x[i]=nx;y[i]=ny}S.n++}
+// inverse of forward: here (x,px) hold (x[n],x[n-1]); we go to (x[n-1],x[n-2]). Need x[n-1]=px; x[n-2]=2*px-x[n]+A(px)
+function backward(S,extra){const{x,y,px,py}=S;
+ // swap roles: treat px as current, x as "previous", so that forward-style formula gives the earlier step
+ const t={n:S.n-1,x:px,y:py,px:x,py:y};accel(t,extra);const{ax,ay}=t;
+ for(let i=0;i<N;i++){const pn=2*px[i]-x[i]+ax[i],qn=2*py[i]-y[i]+ay[i];x[i]=px[i];y[i]=py[i];px[i]=pn;py[i]=qn}S.n--}
+// fingerprint of the whole state: 8 hex digits. Whole numbers only. Language-neutral: h=0x811C9DC5; per value v (uint32): h=imul(h^v,0x9E3779B1); h^=h>>>15
+function print(S){let h=0x811C9DC5|0;for(const a of [S.x,S.y,S.px,S.py])for(let i=0;i<N;i++){h=Math.imul(h^a[i],0x9E3779B1);h^=h>>>15}return (h>>>0).toString(16).padStart(8,'0')}
+function clone(S){return{n:S.n,x:S.x.slice(),y:S.y.slice(),px:S.px.slice(),py:S.py.slice()}}
+return{N,init,forward,backward,clone,print,state,accel,W,H,SCL}}
+
+
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const W=190,H=338,N=24000,SCL=4096,DEMO=270;
+const TIERS=[{sc:2,r:2.7,ir:3},{sc:2,r:2.1,ir:2},{sc:1.5,r:1.8,ir:2}];let tier=0,SC=2,CW,CH,img,px,acc,RAD=2.7,IR=3;
+const cv=$('cv');const GR=window.Grains&&Grains(cv,{W,H,N,back:$('back')}),ctx=GR?null:cv.getContext('2d');let glow=0,li=[.5,.5,0];
+function alloc(t){tier=t;if(GR)return;const q=TIERS[t];SC=q.sc;RAD=q.r;IR=q.ir;cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);CW=cv.width;CH=cv.height;img=ctx.createImageData(CW,CH);px=new Uint32Array(img.data.buffer);acc=new Float32Array(CW*CH*4)}
+alloc(0);
+const fmt=n=>n.toLocaleString('en-US');
+let gift=null,damaged=false,fr=0,C=null,S=null,S0=null,col=null,float=false,nudged=false,mode='pause',cur=0,target=0,nmax=0,running=false,demo=null,last=0,msPerStep=3,srcImg=null,LOG=new Map(),pointer=null,ready=false;
+const say=h=>{$('say').innerHTML=h};
+
+// ---------- pictures ----------
+function artwork(){const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d'),w=c.width,h=c.height;
+ let s=g.createLinearGradient(0,0,0,h*.7);s.addColorStop(0,'#0b1140');s.addColorStop(.45,'#7a2f7a');s.addColorStop(.8,'#ff7a3d');s.addColorStop(1,'#ffd36b');g.fillStyle=s;g.fillRect(0,0,w,h);
+ g.fillStyle='#fff';for(let i=0;i<70;i++){const x=(i*97%w),y=(i*53%(h*.4));g.globalAlpha=.4+.6*((i*7)%5)/5;g.fillRect(x,y,2,2)}g.globalAlpha=1;
+ g.fillStyle='#fff3c4';g.beginPath();g.arc(w*.62,h*.52,w*.14,0,7);g.fill();
+ g.fillStyle='#2a1a3a';g.beginPath();g.moveTo(0,h*.66);for(let x=0;x<=w;x+=20)g.lineTo(x,h*.62-Math.abs(Math.sin(x*.012))*h*.08);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+ g.fillStyle='#120a22';g.beginPath();g.moveTo(0,h*.78);for(let x=0;x<=w;x+=20)g.lineTo(x,h*.74-Math.abs(Math.sin(x*.02+1))*h*.07);g.lineTo(w,h);g.lineTo(0,h);g.fill();
+ g.fillStyle='#fff';g.font='900 '+(w*.2)+'px system-ui,Arial,sans-serif';g.textAlign='center';g.fillText('UNMIX',w/2,h*.2);
+ return c}
+function textArt(text){const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d'),w=c.width,h=c.height;
+ const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#0b1140');bg.addColorStop(.6,'#6a2a78');bg.addColorStop(1,'#ff8a3d');g.fillStyle=bg;g.fillRect(0,0,w,h);
+ const lines=text.toUpperCase().split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3);if(!lines.length)lines.push('HI');
+ g.fillStyle='#fff6d0';g.textAlign='center';g.textBaseline='middle';let fs=h/(lines.length+2);for(;fs>10;fs-=2){g.font='900 '+fs+'px system-ui,Arial,sans-serif';if(lines.every(l=>g.measureText(l).width<w*.88))break}
+ const lh=fs*1.2,y0=h/2-lh*(lines.length-1)/2;lines.forEach((l,i)=>g.fillText(l,w/2,y0+i*lh));return c}
+function sampler(canvas){const g=canvas.getContext('2d'),d=g.getImageData(0,0,canvas.width,canvas.height).data,w=canvas.width,h=canvas.height;
+ return(u,v)=>{const x=Math.min(w-1,Math.max(0,u*w|0)),y=Math.min(h-1,Math.max(0,v*h|0)),o=(y*w+x)*4;return[d[o],d[o+1],d[o+2]]}}
+function fitPhoto(im){const c=document.createElement('canvas');c.width=W*2;c.height=H*2;const g=c.getContext('2d'),r=Math.max(c.width/im.width,c.height/im.height),w=im.width*r,h=im.height*r;g.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);return c}
+
+// ---------- sim setup ----------
+function setup(){ready=false;['bMelt','bRew','bBreak','bNum'].forEach(i=>$(i).disabled=true);
+ C=RCore({W,H,N,R:.4,K:300,KW:1500,DT:1/60,SCL:float?1:SCL,V:45,seed:5,float});
+ const smp=sampler(gift?textArt(gift):(srcImg||artwork())),r=C.init(smp);S=r.S;col=r.col;if(GR)GR.color(col);S0=C.clone(S);startPrint=float?'':C.print(S0);cur=0;target=0;nmax=0;mode='pause';nudged=false;damaged=false;LOG=new Map();
+ // time one step so playback speed adapts to this device
+ const t=C.clone(S);const t0=performance.now();for(let i=0;i<8;i++)C.forward(t,null);msPerStep=Math.max(.5,(performance.now()-t0)/8);
+ draw();$('load').hidden=true;ready=true;tag()}
+async function pour(){ready=false;$('load').hidden=false;$('load').innerHTML='<b>Pouring the message…</b>';['bMelt','bRew','bBreak','bNum'].forEach(i=>$(i).disabled=true);
+ for(let k=0;k<DEMO;k+=10){for(let i=0;i<10;i++){C.forward(S,null);cur++}await new Promise(r=>setTimeout(r,0))}
+ nmax=cur;$('load').hidden=true;ready=true;draw();tag();say('Someone sent you <b>'+fmt(N)+'</b> grains of dust. They started as a message. Press <b>Rewind</b> to run time backwards.');setBtns();$('bRew').classList.add('hot');$('bMelt').classList.remove('hot');start()}
+function extra(n,fx,fy,sx,sy){const e=LOG.get(n);if(!e)return;const x0=e[0],y0=e[1],RR=24,R2=RR*RR,STR=e[2];
+ for(let q=0;q<N;q++){const dx=sx[q]-x0,dy=sy[q]-y0,d2=dx*dx+dy*dy;if(d2<R2){const w=(1-d2/R2)*STR;fx[q]+=-dy*w;fy[q]+=dx*w}}}
+function draw(){if(GR){const e=Math.min(1,cur/45);glow*=.93;li[2]+=((pointer?1.1:0)-li[2])*.12;if(pointer){li[0]=pointer.x/W;li[1]=pointer.y/H}GR.draw(S.x,S.y,S.px,S.py,{k:float?1:1/SCL,live:mode!=='pause',rel:.5+.5*e,r:1.35+.35*(1-e),str:mode==='pause'?.4:2.2,blo:.7+.5*e,li,fl:glow});return}acc.fill(0);const x=S.x,y=S.y,inv=1/(float?1:SCL),r=RAD,ir=IR,r2=r*r;
+ for(let i=0;i<N;i++){const X=x[i]*inv*SC,Y=y[i]*inv*SC,a=X|0,b=Y|0,R=col[i*3],G=col[i*3+1],B=col[i*3+2];
+  for(let j=-ir;j<=ir;j++){const yy=b+j;if(yy<0||yy>=CH)continue;for(let k=-ir;k<=ir;k++){const xx=a+k;if(xx<0||xx>=CW)continue;const dx=xx+.5-X,dy=yy+.5-Y,q=1-(dx*dx+dy*dy)/r2;if(q>0){const o=(yy*CW+xx)*4;acc[o]+=R*q;acc[o+1]+=G*q;acc[o+2]+=B*q;acc[o+3]+=q}}}}
+ for(let z=0,L=CW*CH;z<L;z++){const w=acc[z*4+3];if(w<.02){px[z]=0xff050505;continue}const e=1/w;px[z]=0xff000000|((acc[z*4+2]*e)|0)<<16|((acc[z*4+1]*e)|0)<<8|(acc[z*4]*e)|0}
+ ctx.putImageData(img,0,0)}
+let drawT=[];function adapt(ms){if(tier>=TIERS.length-1)return;drawT.push(ms);if(drawT.length>=12){drawT.sort((a,b)=>a-b);const med=drawT[6];drawT=[];if(med>9){alloc(tier+1)}}}
+const REF={0:'d93ff670',60:'b4a57b9b',270:'e70caf0f'};let startPrint='';
+function tag(){let t='time '+(cur/60).toFixed(1)+' s';if(float)t+=' · decimals';else if(C&&S){const p=C.print(S);t+=' · print '+p;if(REF[cur]===p)t+=' ✓'}$('tag').textContent=t}
+function homeCount(){let exact=0,near=0;const inv=1/(float?1:SCL);for(let i=0;i<N;i++){if(S.x[i]===S0.x[i]&&S.y[i]===S0.y[i]&&S.px[i]===S0.px[i]&&S.py[i]===S0.py[i])exact++;const dx=(S.x[i]-S0.x[i])*inv,dy=(S.y[i]-S0.y[i])*inv;if(dx*dx+dy*dy<.09)near++}return{exact,near}}
+
+// ---------- the loop ----------
+let still=0;function loop(now){if(!running)return;if(!FX.seen){last=now;requestAnimationFrame(loop);return}const dt=Math.min(now-last,50);last=now;
+ if(mode==='fwd'||mode==='back'){const per=mode==='fwd'?1:(demo&&demo.fast?4:3);let n=Math.min(per,Math.max(1,Math.floor(22/msPerStep)));
+  if(mode==='fwd'){if(cur<2400){if(pointer)LOG.set(cur,[Math.round(pointer.x*10)/10,Math.round(pointer.y*10)/10,.012]);else LOG.delete(cur)}for(let i=0;i<n&&cur<2400;i++){C.forward(S,extra);cur++}if(cur>nmax)nmax=cur;if(cur>=2400){mode='pause';say('That is the longest this page will run ('+(2400/60)+' s). Rewind to go home.');setBtns()}}
+  else{for(let i=0;i<n&&cur>0;i++){C.backward(S,extra);cur--}if(cur===0){mode='pause';arrived()}}
+  still=0;
+  const d0=performance.now();draw();adapt(performance.now()-d0);tag();if((++fr&7)===0)setBtns()}
+ else if(GR&&(glow>.01||li[2]>.02)&&S)draw();
+ if(demo)stepDemo(now);
+ requestAnimationFrame(loop)}
+function start(){if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}}
+function setBtns(){const free=ready&&!demo;$('bMelt').disabled=!free;$('bRew').disabled=!free||cur===0;$('bBreak').disabled=!free||cur===0;$('bNum').disabled=!free;$('bStir').disabled=!(free&&cur>0&&!float&&!nudged&&!damaged&&stirSteps()>0);$('bNum').textContent=float?'Back to whole numbers':'Try decimals'}
+function stirSteps(){let k=0;for(const n of LOG.keys())if(n<cur)k++;return k}
+function stirRuns(){const ks=[...LOG.keys()].filter(n=>n<cur).sort((a,b)=>a-b),runs=[];let r=null;for(const n of ks){const e=LOG.get(n);if(r&&n===r.last+1){r.v.push(Math.round(e[0]*10),Math.round(e[1]*10));r.last=n}else{r={last:n,v:[n,Math.round(e[0]*10),Math.round(e[1]*10)]};runs.push(r.v)}}return runs}
+function packRuns(runs){const o=[];const u16=v=>o.push(v>>8&255,v&255);
+ for(const r of runs){let k=1;while(k+1<r.length){const seg=[r[k],r[k+1]],n0=r[0]+(k-1)/2;let j=k+2;while(j+1<r.length){const dx=r[j]-r[j-2],dy=r[j+1]-r[j-1];if(Math.abs(dx)>127||Math.abs(dy)>127)break;seg.push(dx,dy);j+=2}
+  u16(n0);u16(seg.length/2);u16(seg[0]);u16(seg[1]);for(let q=2;q<seg.length;q++)o.push(seg[q]&255);k=j}}
+ let t='';for(const b of o)t+=String.fromCharCode(b);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unpackRuns(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const a=atob(t),b=[...a].map(c=>c.charCodeAt(0)),runs=[];let i=0;const u16=()=>{const v=b[i]<<8|b[i+1];i+=2;return v};
+ while(i+8<=b.length){const n=u16(),m=u16(),r=[n,u16(),u16()];if(m<1||m>2400)throw 0;for(let q=1;q<m;q++){const dx=b[i++]<<24>>24,dy=b[i++]<<24>>24;r.push(r[r.length-2]+dx,r[r.length-1]+dy)}runs.push(r)}return runs}
+async function replay(rp){ready=false;$('load').hidden=false;$('load').innerHTML='<b>Replaying the stir…</b>';['bMelt','bRew','bBreak','bNum','bStir'].forEach(i=>$(i).disabled=true);
+ LOG=new Map();for(const r of rp.s){for(let k=1;k+1<r.length;k+=2)LOG.set(r[0]+(k-1)/2,[r[k]/10,r[k+1]/10,.012])}
+ const T=Math.min(rp.t|0,2400);for(let k=0;k<T;k+=10){for(let i=0;i<10&&cur<T;i++){C.forward(S,extra);cur++}await new Promise(r=>setTimeout(r,0))}
+ nmax=cur;$('load').hidden=true;ready=true;draw();tag();const p=C.print(S);
+ say((rp.p&&p===rp.p?'Replayed. <b>The print is '+p+', identical to the sender\'s.</b> ':'Replayed, but the print is '+p+' and the sender saw '+(rp.p||'?')+'. ')+'Every grain is where their stirring put it. Press <b>Rewind</b> to run it backwards.');setBtns();$('bRew').classList.add('hot');$('bMelt').classList.remove('hot');start()}
+function arrived(){const h=homeCount();if(h.near===N){glow=.5;FX.buzz(gift?'reveal':'land')}else FX.buzz('stop');FX.tell(2);const pf=(!float&&h.exact===N&&C.print(S)===startPrint)?' Fingerprint of every grain: <code>'+startPrint+'</code>, the same as at the start.':'';
+ if(gift&&!nudged&&!float)say('<b>'+fmt(h.exact)+' of '+fmt(N)+'</b> grains ran back into the message, exactly.'+pf);else if(!nudged&&!float)say('Home. <b>'+fmt(h.exact)+' of '+fmt(N)+'</b> grains are in exactly the bits they started in.'+pf);
+ else if(float)say('Same physics, same code, but with decimals: only <b>'+fmt(h.near)+' of '+fmt(N)+'</b> grains came home. The rounding was amplified by the chaos.');
+ else say('One grain was moved by a thousandth of its width. Only <b>'+fmt(h.near)+' of '+fmt(N)+'</b> grains came home.');
+ if(h.near<N)damaged=true;nudged=false;setBtns()}
+function fresh(){if(damaged&&cur===0){S=C.clone(S0);damaged=false;LOG.clear();draw()}}
+
+// ---------- the opening show ----------
+function runDemo(){demo={ph:0,t:performance.now(),fast:true};['bMelt','bRew','bBreak','bNum'].forEach(i=>$(i).disabled=true);say('<b>'+fmt(N)+'</b> grains, arranged as a picture. Watch.');start()}
+function stepDemo(now){const d=demo;
+ if(d.ph===0&&now-d.t>(FX.hero?1700:900)){d.ph=1;mode='fwd';pointer=null;say('Melting. Nobody is steering these grains.')}
+ else if(d.ph===1&&cur>=DEMO){mode='pause';d.ph=2;d.t=now;FX.tell(1);say('Chaos. A moment ago this was a picture.')}
+ else if(d.ph===2&&now-d.t>1100){d.ph=3;mode='back';say('Now run time backwards…')}
+ else if(d.ph===3&&mode==='pause'){if(FX.hero){demo={ph:0,t:now+600,fast:true};FX.tell(0);return}demo=null;setBtns()}}
+
+// ---------- controls ----------
+$('bMelt').onclick=()=>{if(!ready||demo)return;fresh();mode='fwd';nudged=false;FX.buzz('fall');say('Melting… drag on the picture to stir.');setBtns();start()};
+$('bRew').onclick=()=>{if(!ready||demo||cur===0)return;FX.buzz('tap');$('bRew').classList.remove('hot');$('bMelt').classList.add('hot');mode='back';say('Rewinding…');start()};
+$('bBreak').onclick=()=>{if(!ready||demo||cur===0)return;const i=(cur*2654435761>>>0)%N;S.x[i]+=float?.001:4;S.px[i]+=float?.001:4;nudged=true;mode='back';FX.buzz('tick');say('Moved grain <b>'+fmt(i)+'</b> by a thousandth of its width. Rewinding…');start()};
+$('bNum').onclick=()=>{if(!ready||demo)return;float=!float;setup();runDemo()};
+$('bPhoto').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{srcImg=fitPhoto(im);URL.revokeObjectURL(u);setup();runDemo()};im.onerror=()=>say('That file would not open as a picture.');im.src=u};
+$('bStir').onclick=()=>{if(!ready||demo||cur===0)return;const o={b:packRuns(stirRuns()),t:cur,p:C.print(S)};if(gift)o.m=gift;const link=location.href.split('#')[0]+'#'+enc(o);
+ $('sOut').value=link;$('sNote').textContent='Print at '+(cur/60).toFixed(1)+' s: '+o.p+'. Link length: '+link.length+' characters.';$('dStir').showModal()};
+$('sClose').onclick=()=>$('dStir').close();
+$('sCopy').onclick=async()=>{const t=$('sOut');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){try{ok=document.execCommand('copy')}catch(e2){}}$('sNote').textContent=ok?'Copied.':'Press and hold the text to copy it.'};
+$('bGift').onclick=()=>$('dGift').showModal();
+$('gClose').onclick=()=>$('dGift').close();
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+$('gMake').onclick=async()=>{const m=$('gtext').value.trim()||'HI';const h=enc({m});const link=location.href.split('#')[0]+'#'+h;
+ try{history.replaceState(null,'','#'+h)}catch(e){try{location.hash=h}catch(e2){}}
+ let copied=false;try{await navigator.clipboard.writeText(link);copied=true}catch(e){}
+ $('gOut').hidden=false;$('gOut').innerHTML=(copied?'Link copied. ':'Copy this link: ')+'<br><code style="word-break:break-all;color:#f3ece2;font-size:13px">'+link.replace(/[<>&]/g,'')+'</code>';
+ gift=m;srcImg=null;float=false;setup();$('dGift').close();pour()};
+$('bHow').onclick=()=>{const h=$('hStats');h.innerHTML='Measured here: each simulation step takes about <b>'+msPerStep.toFixed(1)+' ms</b> on this device.';$('dHow').showModal()};
+$('hClose').onclick=()=>$('dHow').close();
+function simPos(e){const b=cv.getBoundingClientRect();return{x:(e.clientX-b.left)/b.width*W,y:(e.clientY-b.top)/b.height*H}}
+cv.addEventListener('pointerdown',e=>{if(!ready||demo)return;cv.setPointerCapture(e.pointerId);pointer=simPos(e);if(mode!=='fwd'){fresh();mode='fwd';nudged=false;FX.buzz('tap');say('Stirring… let go and it keeps melting. Rewind undoes your stirring too.');setBtns();start()}});
+cv.addEventListener('pointermove',e=>{if(pointer)pointer=simPos(e)});
+const up=()=>{pointer=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('keydown',e=>{if(e.key==='Enter')$('bMelt').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='fwd'){mode='pause';setBtns()}});
+
+let rp=null;try{if(location.hash.length>2){const o=dec(location.hash.slice(1));if(o&&typeof o.m==='string')gift=o.m.slice(0,40);if(o&&typeof o.b==='string'&&o.b.length<20000)o.s=unpackRuns(o.b);if(o&&Array.isArray(o.s)&&o.s.length<5000&&o.s.every(r=>Array.isArray(r)&&r.length<9000&&r.every(Number.isFinite)))rp={s:o.s,t:+o.t||0,p:typeof o.p==='string'?o.p.slice(0,8):''}}}catch(e){}
+setup();addEventListener('resize',()=>{if(GR){GR.resize();draw()}});window.__app={GR,alloc:t=>{alloc(t);draw()},draw:()=>draw(),get tier(){return tier},get C(){return C},get S(){return S},get S0(){return S0},get cur(){return cur},get mode(){return mode},homeCount,runDemo,get ms(){return msPerStep},get LOG(){return LOG}};
+if(rp)replay(rp);else if(gift)pour();else runDemo();
+})();
+</script>
+<a id="site-home" href="../" style="position:fixed;z-index:4;right:10px;top:calc(8px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:99px;background:rgba(10,12,14,.72);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none">About this</a>
+</body>
+</html>

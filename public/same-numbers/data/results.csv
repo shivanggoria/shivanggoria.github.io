@@ -1,0 +1,24 @@
+measure,value,unit,note
+papers compared,510000,papers,"open-access papers from PubMed Central, 24 December 2026, rounded"
+papers with at least one run of four usable numbers,269226,papers,
+runs of four numbers read,35555871,runs,
+pairs sharing five or more runs,1466,pairs,
+"pairs with a shared author, a correction or a review",1020,pairs,"out of 1,466"
+pairs that chance could explain,333,pairs,"out of 1,466"
+pairs left to read,113,pairs,"out of 1,466; most had an ordinary reason"
+pairs of studies compared by tables of counts,9463425,pairs,a separate test of chance
+pairs with one matching row,80,pairs,"out of 9,463,425"
+pairs with two matching rows,10,pairs,"out of 9,463,425"
+pairs with three or more matching rows,12,pairs,"out of 9,463,425"
+hidden copies found: copied as it is,96,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: rows in another order,76,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: columns in another order,91,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: 1 number in 10 changed,91,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: 1 number in 4 changed,71,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: only half of the rows kept,52,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: 1 number in 2 changed,28,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: rows and columns both shuffled,26,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: rounded by one digit,36,percent,"2,000 hidden copies among 30,000 papers"
+hidden copies found: every number doubled,0,percent,"2,000 hidden copies among 30,000 papers"
+pairs reported among random papers,6,pairs,"30,000 papers with 101,916 tables; five share an author, one shares public test data"
+pairs reported after scrambling the numbers,0,pairs,"same 30,000 papers"

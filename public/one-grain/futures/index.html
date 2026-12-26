@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One grain, second version: three messages in 30,000 grains</title>
+<meta name="description" content="30,000 grains and three messages. Which one appears depends on whether a marked grain is moved.">
+<link rel="canonical" href="https://shivanggoria.vercel.app/one-grain/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Shivang Goria"><meta property="og:title" content="One grain, second version: three messages in 30,000 grains"><meta property="og:description" content="30,000 grains and three messages. Which one appears depends on whether a marked grain is moved."><meta property="og:url" content="https://shivanggoria.vercel.app/one-grain/"><meta property="og:image" content="https://shivanggoria.vercel.app/og/one-grain.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000"><meta name="author" content="Shivang Goria"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--ink:#f3ece2;--soft:#b5aca1;--line:#3a3430;--hot:#ffce5c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+#stage{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#frame{position:relative;min-height:0;width:100%;height:100%;display:grid;place-items:center;container-type:size}
+#box{position:relative;overflow:hidden;width:min(100cqw,calc(100cqh*9/16));aspect-ratio:9/16;background:#050505}
+#cv{display:block;width:100%;height:100%;touch-action:manipulation;cursor:crosshair}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#000;padding:24px;z-index:3}
+#load b{font-size:20px}
+#prog{width:min(60vw,240px);height:6px;border-radius:3px;background:#2a2521;overflow:hidden;margin:0 auto}
+#prog i{display:block;height:100%;width:0;background:var(--hot)}
+.ring{position:absolute;width:34px;height:34px;margin:-17px;border:2px solid var(--hot);border-radius:50%;pointer-events:none;animation:pulse 1s ease-out infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(1.6)}100%{opacity:0;transform:scale(.3)}}
+#bar{width:100%;max-width:560px;min-height:112px;padding:10px 16px 12px;display:grid;gap:8px;align-content:center}
+#say{font-size:15px;min-height:42px;display:block;text-wrap:balance}
+#say b{color:var(--hot);font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#171412;color:var(--ink);cursor:pointer}
+button.hot{background:var(--hot);border-color:var(--hot);color:#241a05}
+button:disabled{opacity:.45}
+button:focus-visible,textarea:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.grow{flex:1 1 auto}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:94%;background:#12100e;color:var(--ink);border-radius:18px 18px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.in{padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:12px}
+h2{font-size:20px;line-height:1.25}
+.in p{color:var(--soft);font-size:15px}.in p b{color:var(--ink)}
+#lp{width:min(88vw,340px);aspect-ratio:1;border-radius:12px;background:#000;justify-self:center;touch-action:none;display:block;cursor:crosshair}
+textarea,input{font:inherit;font-size:17px;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#000;color:var(--ink)}
+textarea{min-height:64px;resize:none}
+label{font-size:13px;color:var(--soft);display:grid;gap:4px}
+code{font-size:13px;word-break:break-all;color:var(--ink)}
+@media (min-width:700px){dialog{margin:auto;border-radius:18px}}
+@media (max-height:520px){#bar{min-height:0}#say{min-height:0}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none}}
+</style>
+<link rel="stylesheet" href="/fx/play.css"><script src="/fx/fx.js"></script><script src="/fx/grains.js"></script>
+</head>
+<body>
+<canvas id="back" width="18" height="32" aria-hidden="true"></canvas>
+<main id="stage">
+ <div id="frame"><div id="box">
+  <canvas id="cv" tabindex="0" role="img" aria-label="30,000 grains. Press Enter to pick a grain."></canvas>
+  <div id="rings"></div>
+  <div id="load"><b>Pouring 30,000 grains…</b><div id="prog"><i></i></div><div id="lmsg" style="color:var(--soft);font-size:14px">Working out three futures on your own device</div></div>
+ </div></div>
+ <div id="bar">
+  <div id="say" aria-live="polite"></div>
+  <div class="row">
+   <button id="bUn" class="grow" disabled>Touch nothing</button>
+   <button id="bPick" class="hot grow" disabled>Pick a grain</button>
+  </div>
+  <div class="row">
+   <button id="bHint" class="grow" disabled>Show me where</button>
+   <button id="bGift" class="grow">Write your own</button>
+   <button id="bHow">How?</button>
+  </div>
+ </div>
+</main>
+
+<dialog id="dPick" aria-labelledby="hPick"><div class="in">
+ <h2 id="hPick">Which grain?</h2>
+ <p>Tap a spot on the pile first, then tap one grain here. The grains are about 2 pixels wide, so this magnifies them.</p>
+ <canvas id="lp" width="340" height="340" aria-label="Magnified grains. Tap one."></canvas>
+ <label>Or type a grain number (0 to 29999)<input id="gnum" inputmode="numeric" placeholder="e.g. 12345"></label>
+ <div class="row"><button class="grow" id="lpBack">Cancel</button><button class="hot grow" id="lpGo" disabled>Nudge this grain</button></div>
+</div></dialog>
+
+<dialog id="dGift" aria-labelledby="hGift"><div class="in">
+ <h2 id="hGift">Write your own</h2>
+ <p>Three short messages share the same grains. Whoever opens your link sees the first one. Only if they touch the right grain does the second appear, and a different grain brings the third. <b>This isn't private:</b> the messages travel inside the link, so anyone who reads the link can read them.</p>
+ <label>If nobody touches anything<textarea id="t0" maxlength="40">NOTHING
+TO SEE
+HERE</textarea></label>
+ <label>If they touch grain A<textarea id="t1" maxlength="40">HAPPY
+NEW
+YEAR</textarea></label>
+ <label>If they touch grain B<textarea id="t2" maxlength="40">OPEN
+THE
+BOX</textarea></label>
+ <div class="row"><button class="grow" data-close>Close</button><button class="hot grow" id="gMake">Make it</button></div>
+ <p id="gOut" hidden></p>
+</div></dialog>
+
+<dialog id="dHow" aria-labelledby="hHow"><div class="in">
+ <h2 id="hHow">How it works</h2>
+ <p><b>The grains only fall into each other and bounce.</b> Their colours never change. Each future starts from the same pile. In one of them a single grain is moved by a thousandth of a grain's width.</p>
+ <p><b>Where the pictures come from.</b> Your phone runs three futures ahead of time: nothing touched, grain A nudged, grain B nudged. It records where every grain ends up in each, then solves for one colour per grain so the grains show a different picture in each one.</p>
+ <p><b>Any other touch leads to no picture.</b> It is simulated live.</p>
+ <p id="hStats"></p>
+ <p><b>What this is not:</b> The messages in a link are readable by anyone holding the link.</p>
+ <button data-close class="hot">Close</button>
+</div></dialog>
+
+<script>
+// Butterfly core: soft-disk grains in a box. Motion uses only + - * / sqrt (identical on every IEEE-754 device).
+function Core(P){
+const W=P.W,H=P.H,N=P.N,R=P.R,K=P.K,DT=P.DT,AIR=P.AIR,G=P.G,V=P.V;
+const D=2*R,cols=Math.floor(W/D),rows=Math.floor(H/D),cw=W/cols,ch=H/rows,nc=cols*rows;
+const gw=Math.ceil(W/G),gh=Math.ceil(H/G),CELLS=gw*gh;
+const head=new Int32Array(nc+2),cnt=new Int32Array(nc+1),ord=new Int32Array(N),cel=new Int32Array(N);
+const sx=new Float64Array(N),sy=new Float64Array(N),fx=new Float64Array(N),fy=new Float64Array(N);
+function make(){let a=P.seed|0;const rnd=()=>{a=(a+0x6d2b79f5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+ const S={k:0,x:new Float64Array(N),y:new Float64Array(N),vx:new Float64Array(N),vy:new Float64Array(N)};
+ const c=Math.ceil(Math.sqrt(N*W/H)),r=Math.ceil(N/c);
+ for(let i=0;i<N;i++){S.x[i]=((i%c)+.5+(rnd()-.5)*.3)*W/c;S.y[i]=((i/c|0)+.5+(rnd()-.5)*.3)*H/r;
+  S.vx[i]=(rnd()+rnd()+rnd()+rnd()-2)*1.732*V;S.vy[i]=(rnd()+rnd()+rnd()+rnd()-2)*1.732*V}
+ return S}
+function copy(A){const B={k:A.k};for(const q of['x','y','vx','vy'])B[q]=A[q].slice();return B}
+function step(S){const{x,y,vx,vy}=S;cnt.fill(0);
+ for(let i=0;i<N;i++){let a=x[i]/cw|0,b=y[i]/ch|0;if(a>=cols)a=cols-1;if(b>=rows)b=rows-1;const c=b*cols+a;cel[i]=c;cnt[c]++}
+ let s=0;for(let c=0;c<nc;c++){head[c]=s;s+=cnt[c];cnt[c]=head[c]}head[nc]=s;head[nc+1]=s;
+ for(let i=0;i<N;i++){const q=cnt[cel[i]]++;ord[q]=i;sx[q]=x[i];sy[q]=y[i]}
+ fx.fill(0);fy.fill(0);const D2=D*D;
+ for(let cy=0;cy<rows;cy++)for(let cx=0;cx<cols;cx++){const c=cy*cols+cx,a1=head[c+1];
+  for(let p=head[c];p<a1;p++){const X=sx[p],Y=sy[p];let ax=0,ay=0;
+   for(let q=p+1,e=cx+1<cols?head[c+2]:a1;q<e;q++){const dx=X-sx[q],dy=Y-sy[q],d2=dx*dx+dy*dy;if(d2<D2&&d2>0){const d=Math.sqrt(d2),f=K*(D-d)/d;ax+=f*dx;ay+=f*dy;fx[q]-=f*dx;fy[q]-=f*dy}}
+   if(cy+1<rows){const b=c+cols;for(let q=head[cx>0?b-1:b],e=head[cx+1<cols?b+2:b+1];q<e;q++){const dx=X-sx[q],dy=Y-sy[q],d2=dx*dx+dy*dy;if(d2<D2&&d2>0){const d=Math.sqrt(d2),f=K*(D-d)/d;ax+=f*dx;ay+=f*dy;fx[q]-=f*dx;fy[q]-=f*dy}}}
+   fx[p]+=ax;fy[p]+=ay}}
+ for(let q=0;q<N;q++){const i=ord[q];let u=(vx[i]+fx[q]*DT)*AIR,v=(vy[i]+fy[q]*DT)*AIR,X=x[i]+u*DT,Y=y[i]+v*DT;
+  if(X<0){X=-X;u=-u}else if(X>W){X=2*W-X;u=-u}if(Y<0){Y=-Y;v=-v}else if(Y>H){Y=2*H-Y;v=-v}x[i]=X;y[i]=Y;vx[i]=u;vy[i]=v}
+ S.k++}
+function cellsOf(S){const c=new Uint16Array(N);for(let i=0;i<N;i++){let a=S.x[i]/G|0,b=S.y[i]/G|0;if(a>=gw)a=gw-1;if(b>=gh)b=gh-1;c[i]=b*gw+a}return c}
+// cellsList: one Uint16Array(N) per picture; goals: one Float32Array(CELLS) per picture per channel (0..1)
+function solveChannel(cellsList,goals,iters){const sets=cellsList.map((c,k)=>{const n=new Float32Array(CELLS);for(let i=0;i<N;i++)n[c[i]]++;return{c,n,g:goals[k]}});
+ const col=new Float32Array(N),res=new Float32Array(CELLS);let a=12345;let base=0;for(const g of goals){let m=0;for(let q=0;q<CELLS;q++)m+=g[q];base+=m/CELLS}base/=goals.length;
+ for(let i=0;i<N;i++){a=(Math.imul(a,1664525)+1013904223)|0;col[i]=base+((a>>>0)/4294967296-.5)*.1}
+ for(let t=0;t<iters;t++)for(let z=sets.length-1;z>=0;z--){const{c,n,g}=sets[z];res.fill(0);for(let i=0;i<N;i++)res[c[i]]+=col[i];
+  for(let q=0;q<CELLS;q++)res[q]=n[q]?g[q]-res[q]/n[q]:0;for(let i=0;i<N;i++){const v=col[i]+res[c[i]];col[i]=v<0?0:v>1?1:v}}
+ return col}
+function render(col,c){const out=new Float32Array(CELLS),n=new Float32Array(CELLS);for(let i=0;i<N;i++){out[c[i]]+=col[i];n[c[i]]++}for(let q=0;q<CELLS;q++)out[q]=n[q]?out[q]/n[q]:.5;return out}
+function diff(A,B){let n=0;for(let i=0;i<N;i++){const a=A.x[i]-B.x[i],b=A.y[i]-B.y[i];if(a*a+b*b>=.09)n++}return n}
+return{W,H,N,gw,gh,CELLS,make,copy,step,cellsOf,solveChannel,render,diff}}
+
+
+</script>
+<script>
+(()=>{
+const P={W:190,H:338,N:30000,R:.4,K:1500,DT:1/60,AIR:.99,G:4,V:30,seed:7};
+const T=300, NUDGE=.0008, SC=2, CS=0.85;
+const C=Core(P),N=P.N,gw=C.gw,gh=C.gh;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),GR=window.Grains&&Grains(cv,{W:P.W,H:P.H,N,back:$('back')}),ctx=GR?null:cv.getContext('2d');if(!GR){cv.width=P.W*SC;cv.height=P.H*SC}let lx=null,ly=null;
+const CW=cv.width,CH=cv.height,img=GR?null:ctx.createImageData(CW,CH),px=GR?null:new Uint32Array(img.data.buffer);
+const acc=new Float32Array(CW*CH*4);
+const COLS=[[110,185,255],[255,206,92],[255,120,150]];
+let cfg={t:['NOTHING\nTO SEE\nHERE','HAPPY\nNEW\nYEAR','OPEN\nTHE\nBOX'],g:null};
+let cells=[],colr=null,S0=null,state='boot',live=null,rungen=0,marks=[0,0],stats={};
+const say=h=>{$('say').innerHTML=h};
+const fmt=n=>n.toLocaleString('en-US');
+
+// ---------- text to picture ----------
+function textGoal(text,rgb){const sc=6,w=gw*sc,h=gh*sc,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,w,h);
+ const lines=text.toUpperCase().split('\n').map(s=>s.trim()).filter(Boolean).slice(0,5);if(!lines.length)lines.push('·');
+ g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+ let fs=h/(lines.length+1);for(;fs>8;fs-=2){g.font='900 '+fs+'px system-ui,Arial,sans-serif';if(lines.every(l=>g.measureText(l).width<w*.84)&&fs*1.15*lines.length<h*.8)break}
+ const lh=fs*1.15,y0=h/2-lh*(lines.length-1)/2;lines.forEach((l,i)=>g.fillText(l,w/2,y0+i*lh));
+ const d=g.getImageData(0,0,w,h).data,mask=new Float32Array(C.CELLS);
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){let s=0;for(let j=0;j<sc;j++)for(let i=0;i<sc;i++)s+=d[((y*sc+j)*w+x*sc+i)*4];mask[y*gw+x]=s/(255*sc*sc)}
+ return[0,1,2].map(ch=>{const p=mask.map(v=>v*rgb[ch]/255);let m=0;for(const v of p)m+=v;m/=p.length;return p.map(v=>Math.max(0,Math.min(1,.5+CS*(v-m)*1.0)))})}
+
+// ---------- marks from text so a link needs no extra data ----------
+function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+function pickMarks(t){const a=hashStr(t[1]+'|A'+t[0])%N,b0=hashStr(t[2]+'|B'+t[0])%N;return[a,b0===a?(a+7)%N:b0]}
+
+// ---------- the three futures, computed here ----------
+function setProg(f,msg){document.querySelector('#prog i').style.width=(f*100)+'%';if(msg)$('lmsg').textContent=msg}
+const tick=()=>new Promise(r=>setTimeout(r,0));
+async function build(){state='boot';$('load').hidden=false;['bUn','bPick','bHint'].forEach(i=>$(i).disabled=true);
+ rungen++;const mine=rungen;marks=cfg.g||pickMarks(cfg.t);S0=C.make();
+ const fut=[null,marks[0],marks[1]];cells=[];const t0=performance.now();
+ for(let k=0;k<3;k++){const S=C.make();if(fut[k]!==null)S.x[fut[k]]+=NUDGE;
+  while(S.k<T){for(let q=0;q<15&&S.k<T;q++)C.step(S);setProg((k*T+S.k)/(3*T)*.85,'Future '+(k+1)+' of 3');await tick();if(mine!==rungen)return}
+  cells.push(C.cellsOf(S))}
+ setProg(.9,'Choosing colours');await tick();
+ const g=cfg.t.map((t,k)=>textGoal(t,COLS[k])),out=new Uint8Array(N*3);
+ for(let ch=0;ch<3;ch++){const col=C.solveChannel(cells,g.map(x=>x[ch]),100);for(let i=0;i<N;i++)out[i*3+ch]=col[i]*255+.5;await tick();if(mine!==rungen)return}
+ colr=out;
+ // check: re-run the untouched future and confirm every grain lands in the predicted cell
+ const R=C.make();while(R.k<T)C.step(R);const rc=C.cellsOf(R);let same=0;for(let i=0;i<N;i++)if(rc[i]===cells[0][i])same++;
+ const d1=[0,0];for(let i=0;i<N;i++){if(cells[1][i]!==cells[0][i])d1[0]++;if(cells[2][i]!==cells[0][i])d1[1]++}
+ stats={same,d1,ms:Math.round(performance.now()-t0)};
+ $('hStats').innerHTML='On this device: replaying the untouched future put <b>'+fmt(same)+' of '+fmt(N)+'</b> grains in the predicted cell. Grain A\'s nudge moved <b>'+fmt(d1[0])+'</b> grains to a different cell; grain B\'s moved <b>'+fmt(d1[1])+'</b>. Setup took '+(stats.ms/1000).toFixed(1)+' s.';
+ $('load').hidden=true;state='ready';['bUn','bPick','bHint'].forEach(i=>$(i).disabled=false);
+ drawRest();say('<b>'+fmt(N)+'</b> grains at rest. Two of them lead to other messages. Touch nothing, or pick one.')}
+
+// ---------- drawing ----------
+function drawFrame(S,rad){if(GR){const e=Math.max(0,Math.min(1,(rad-1.5)/3.2));if(GR.c!==colr)GR.color(GR.c=colr);const still=S===S0||e>0||!lx;GR.draw(S.x,S.y,still?S.x:lx,still?S.y:ly,{live:state==='run',r:1.35+1.9*e,rel:.95-.55*e,str:1.9,blo:.6,li:e?[.2+.6*e,.35,.9]:[.5,.5,0]});return}acc.fill(0);const x=S.x,y=S.y,r=Math.max(1.2,rad),ir=Math.ceil(r),r2=r*r;
+ for(let i=0;i<N;i++){const X=x[i]*SC,Y=y[i]*SC,a=X|0,b=Y|0,R=colr[i*3],G=colr[i*3+1],B=colr[i*3+2];
+  for(let j=-ir;j<=ir;j++){const yy=b+j;if(yy<0||yy>=CH)continue;for(let k=-ir;k<=ir;k++){const xx=a+k;if(xx<0||xx>=CW)continue;const dx=xx+.5-X,dy=yy+.5-Y,q=1-(dx*dx+dy*dy)/r2;if(q>0){const o=(yy*CW+xx)*4;acc[o]+=R*q;acc[o+1]+=G*q;acc[o+2]+=B*q;acc[o+3]+=q}}}}
+ for(let z=0,L=CW*CH;z<L;z++){const w=acc[z*4+3];if(w<.02){px[z]=0xff050505;continue}const e=1/w;px[z]=0xff000000|((acc[z*4+2]*e)|0)<<16|((acc[z*4+1]*e)|0)<<8|(acc[z*4]*e)|0}
+ ctx.putImageData(img,0,0)}
+function drawRest(){drawFrame(S0,1.5)}
+
+// ---------- running a future ----------
+function launch(j){if(state!=='ready')return;FX.buzz(j===null?'tap':'tick');lx=null;state='run';const S=C.make();if(j!==null)S.x[j]+=NUDGE;live={S,j,acc:0,last:performance.now(),fuse:0};
+ ['bUn','bPick','bHint'].forEach(i=>$(i).disabled=true);$('rings').innerHTML='';
+ say(j===null?'Touching nothing…':'Nudging grain <b>'+fmt(j)+'</b> by a thousandth of a grain…');requestAnimationFrame(loop)}
+function loop(now){if(state!=='run'&&state!=='fuse')return;const L=live,S=L.S;
+ if(state==='run'){const dt=Math.min(now-L.last,50);L.last=now;L.acc+=dt*.06*(L.fast?4:1);let n=0;while(L.acc>=1&&S.k<T&&n<6){if(GR){if(!lx||lx.length!==N){lx=new Float64Array(N);ly=new Float64Array(N)}lx.set(S.x);ly.set(S.y)}C.step(S);L.acc--;n++}
+  drawFrame(S,1.5);if(S.k>=T){state='fuse';L.fuse=0}else say((L.j===null?'Touching nothing':'Grain <b>'+fmt(L.j)+'</b> nudged')+' · step <b>'+S.k+'</b> of '+T)}
+ else{L.fuse++;const r=1.5+Math.min(1,L.fuse/40)*3.2;drawFrame(S,r);if(L.fuse>=40){finish();return}}
+ requestAnimationFrame(loop)}
+function finish(){FX.buzz(live.j===null?'land':marks.includes(live.j)?'reveal':'no');const L=live,S=L.S,j=L.j,c=C.cellsOf(S);let idx=-1;if(j===null)idx=0;else if(j===marks[0])idx=1;else if(j===marks[1])idx=2;
+ let same=0;if(idx>=0){for(let i=0;i<N;i++)if(c[i]===cells[idx][i])same++}let diff=0;for(let i=0;i<N;i++)if(c[i]!==cells[0][i])diff++;
+ if(idx===0)say('Nothing touched. <b>'+fmt(same)+' of '+fmt(N)+'</b> grains landed where they were planned to.');
+ else if(idx>0)say('You touched grain <b>'+fmt(j)+'</b>. <b>'+fmt(diff)+'</b> grains ended up in a different place than if you had touched nothing, and <b>'+fmt(same)+'</b> landed exactly where planned.');
+ else say('Grain <b>'+fmt(j)+'</b> was not special. <b>'+fmt(diff)+' of '+fmt(N)+'</b> grains ended up somewhere else, and no picture was planned for this future.');
+ state='ready';['bUn','bPick','bHint'].forEach(i=>$(i).disabled=false)}
+cv.addEventListener('click',()=>{if(state==='run'&&live)live.fast=!live.fast});
+
+// ---------- picking a grain ----------
+const lp=$('lp'),lc=lp.getContext('2d');let focus={x:P.W/2,y:P.H/2},chosen=null,SPAN=11;
+function drawLoupe(){lc.fillStyle='#000';lc.fillRect(0,0,340,340);const s=340/SPAN,x0=focus.x-SPAN/2,y0=focus.y-SPAN/2,r=P.R*s*1.05;
+ for(let i=0;i<N;i++){const X=S0.x[i],Y=S0.y[i];if(X<x0-1||X>x0+SPAN+1||Y<y0-1||Y>y0+SPAN+1)continue;lc.fillStyle='rgb('+colr[i*3]+','+colr[i*3+1]+','+colr[i*3+2]+')';lc.beginPath();lc.arc((X-x0)*s,(Y-y0)*s,r,0,6.2832);lc.fill();
+  if(i===chosen){lc.strokeStyle='#fff';lc.lineWidth=3;lc.stroke()}}}
+function openPick(fx,fy){if(state!=='ready')return;focus.x=Math.max(SPAN/2,Math.min(P.W-SPAN/2,fx));focus.y=Math.max(SPAN/2,Math.min(P.H-SPAN/2,fy));chosen=null;$('lpGo').disabled=true;$('gnum').value='';$('dPick').showModal();drawLoupe()}
+lp.addEventListener('click',e=>{const b=lp.getBoundingClientRect(),s=SPAN/b.width,X=focus.x-SPAN/2+(e.clientX-b.left)*s,Y=focus.y-SPAN/2+(e.clientY-b.top)*s;let best=-1,m=1e9;
+ for(let i=0;i<N;i++){const dx=S0.x[i]-X,dy=S0.y[i]-Y,d=dx*dx+dy*dy;if(d<m){m=d;best=i}}chosen=best;$('gnum').value=best;$('lpGo').disabled=false;drawLoupe()});
+$('gnum').addEventListener('input',()=>{const v=parseInt($('gnum').value,10);if(v>=0&&v<N){chosen=v;focus.x=Math.max(SPAN/2,Math.min(P.W-SPAN/2,S0.x[v]));focus.y=Math.max(SPAN/2,Math.min(P.H-SPAN/2,S0.y[v]));$('lpGo').disabled=false;drawLoupe()}else{chosen=null;$('lpGo').disabled=true}});
+$('lpBack').onclick=()=>$('dPick').close();
+$('lpGo').onclick=()=>{$('dPick').close();launch(chosen)};
+cv.addEventListener('click',e=>{if(state!=='ready')return;const b=cv.getBoundingClientRect();openPick((e.clientX-b.left)/b.width*P.W,(e.clientY-b.top)/b.height*P.H)});
+cv.addEventListener('keydown',e=>{if(e.key==='Enter'&&state==='ready')openPick(P.W/2,P.H/2)});
+$('bUn').onclick=()=>launch(null);
+$('bPick').onclick=()=>openPick(P.W/2,P.H/2);
+$('bHint').onclick=()=>{const box=$('rings');box.innerHTML='';marks.forEach((g,k)=>{const d=document.createElement('div');d.className='ring';d.style.left=(S0.x[g]/P.W*100)+'%';d.style.top=(S0.y[g]/P.H*100)+'%';box.appendChild(d)});
+ say('Rings mark grain <b>A = '+fmt(marks[0])+'</b> and grain <b>B = '+fmt(marks[1])+'</b>. Tap near one, then pick it in the magnifier.');setTimeout(()=>{box.innerHTML=''},6000)};
+
+// ---------- gifts ----------
+function enc(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
+$('gMake').onclick=async()=>{const t=['t0','t1','t2'].map(i=>$(i).value.trim()||'?');cfg={t,g:null};const link=location.href.split('#')[0]+'#'+enc({t});try{history.replaceState(null,'','#'+enc({t}))}catch(e){try{location.hash=enc({t})}catch(e2){}}
+ const m=pickMarks(t);$('gOut').hidden=false;$('gOut').innerHTML='Your link is in the address bar and copied if your browser allows it. Tell them: <b>grain A is number '+fmt(m[0])+'</b>, and <b>grain B is number '+fmt(m[1])+'</b>. They can type it in the magnifier.<br><code>'+link.replace(/[<>&]/g,'')+'</code>';
+ try{await navigator.clipboard.writeText(link)}catch(e){}
+ $('dGift').close();say('Working it out…');build()};
+$('bGift').onclick=()=>$('dGift').showModal();
+$('bHow').onclick=()=>$('dHow').showModal();
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+// ---------- start ----------
+try{if(location.hash.length>2){const o=dec(location.hash.slice(1));if(o&&Array.isArray(o.t)&&o.t.length===3){cfg={t:o.t.map(s=>String(s).slice(0,40)),g:null};['t0','t1','t2'].forEach((id,i)=>$(id).value=cfg.t[i])}}}catch(e){}
+window.__app={C,P,T,get marks(){return marks},get stats(){return stats},get state(){return state},get cells(){return cells},launch,build};
+build();
+})();
+</script>
+<a id="site-home" href="../" style="position:fixed;z-index:4;right:10px;top:calc(8px + env(safe-area-inset-top));display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border-radius:99px;background:rgba(10,12,14,.72);color:#fff;font:600 13px/1 system-ui,sans-serif;text-decoration:none">About this</a>
+</body>
+</html>

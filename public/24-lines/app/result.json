@@ -1,0 +1,28 @@
+{
+  "title": "24 equiangular lines in C^6 with coherence 0.365942",
+  "problem": "Place n = 24 lines through the origin of C^6 so that the largest absolute inner product between unit vectors (the coherence) is as small as possible.",
+  "dimension": 6,
+  "field": "complex",
+  "lines": 24,
+  "coherence": 0.365942012542,
+  "closest_pair_angle_degrees": 68.534,
+  "exactly_verified_bound": "coherence < 0.36594202, checked with exact rational arithmetic on all 276 pairs",
+  "comparison_date": "2026-12-27",
+  "comparison": {
+    "game_of_sloanes_table": 0.36998252,
+    "game_of_sloanes_pull_request_20": 0.36960537,
+    "ryanfding_math_bounds_2026": 0.36959,
+    "welch_bound": 0.36115756
+  },
+  "equiangular": "to more than 200 digits, not proven",
+  "tight_frame": false,
+  "suggested_closed_form": "z = 1/coherence^2 is the real root of z^3 - 16z^2 + 83z - 144 = 0 (numerical, not proven)",
+  "status": "Best found in the comparison above. Not proven optimal. Not yet reviewed by an outside mathematician. Not yet in the Game of Sloanes table.",
+  "author": "Shivang Goria",
+  "credit": "Assisted by AI: Claude, by Anthropic, was used for the search, the checks and the writing.",
+  "date": "2026-12-27",
+  "licence": "Data CC BY 4.0, code MIT",
+  "coordinates": "6x24.txt",
+  "coordinates_format": "288 decimals: the real parts of the 24 unit vectors in order, then the imaginary parts",
+  "code": "https://shivanggoria.vercel.app/24-lines/app/verify.py"
+}

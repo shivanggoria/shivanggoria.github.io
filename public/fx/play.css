@@ -1,0 +1,12 @@
+@view-transition{navigation:auto}
+::view-transition-group(shot){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+button{transition:transform .12s,background-color .2s,border-color .2s,opacity .25s;-webkit-tap-highlight-color:transparent}button:active:not(:disabled){transform:scale(.965)}
+dialog{transition:transform .38s cubic-bezier(.2,.85,.25,1),opacity .25s,overlay .38s allow-discrete,display .38s allow-discrete;transform:translateY(40px);opacity:0}dialog[open]{transform:none;opacity:1}
+dialog::backdrop{transition:opacity .3s,overlay .3s allow-discrete,display .3s allow-discrete;opacity:0}dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]{transform:translateY(60px);opacity:0}dialog[open]::backdrop{opacity:0}}
+#back{position:fixed;inset:-12%;width:124%;height:124%;filter:blur(46px) saturate(1.25) brightness(.5);z-index:-1;pointer-events:none}
+#site-home{transition:opacity .3s}
+.hero #bar,.hero #site-home,.hero #tag,.hero #ring{display:none!important}.hero #stage{grid-template-rows:minmax(0,1fr);padding:0}.hero body{pointer-events:none}
+.hero #box{width:100cqw;height:100cqh;aspect-ratio:auto}
+@media(prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){transition:none!important;animation:none!important}}

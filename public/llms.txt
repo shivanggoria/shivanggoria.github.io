@@ -1,0 +1,23 @@
+# Shivang Goria
+
+> Projects and write-ups by Shivang Goria, a PGDM student at XLRI Delhi-NCR and a former data scientist at Deloitte. Assisted by AI. Everything is free to use, with no sign up.
+
+## Projects
+
+- [Claim Breaker](https://shivanggoria.vercel.app/claim-breaker/): Enter the three numbers behind a claim such as "users of this feature stay longer" and see how strong selection bias would have to be to erase it or reverse it.
+- [Not blank](https://shivanggoria.vercel.app/not-blank/): The page looks plain grey because it alternates two opposite pictures faster than the eye can follow. A screenshot catches one of them. Add your own.
+- [One grain](https://shivanggoria.vercel.app/one-grain/): 60,000 bouncing grains line up as a cat, then words, then a cup of coffee. Moving one grain by a thousandth of its width stops the next picture from forming.
+- [Unmix](https://shivanggoria.vercel.app/unmix/): 24,000 colliding grains scatter a picture, then run backwards until every grain is where it started. Move one grain first and the picture doesn't return.
+- [The egg's other past](https://shivanggoria.vercel.app/eggs-other-past/): 30,000 grains start as a hen, scatter and settle as an egg. Run backwards, the hen returns. Move one grain first and a different picture appears.
+- [Jalrekha](https://shivanggoria.vercel.app/jalrekha/): Type a word in Hindi or English. Each letter is a real stretch of river in India, seen from space, with its name and district. Save it as a picture or film.
+- [River alphabet](https://shivanggoria.vercel.app/jalrekha/river-alphabet/): The letters A to Z, the Hindi letters and the numbers, each formed by real rivers of India seen from space, with their names and places.
+
+## Write-ups
+
+- [24 lines in six dimensions: a better answer to an open packing problem](https://shivanggoria.vercel.app/24-lines/): How far apart can 24 lines through one point be? This arrangement in six complex dimensions scores 0.365942, against 0.369983 in the public Game of Sloanes table. Solve a small version by hand, then check the result.
+- [How often do two scientific papers print the same table?](https://shivanggoria.vercel.app/same-numbers/): The tables of 510,000 scientific papers, compared by computer. 1,466 pairs share runs of the same numbers. How the search works, and how much is chance.
+- [Summaries Stopped My Laptop's AI Agent Crashing, but They Lost 85% of the Facts](https://shivanggoria.vercel.app/context-compaction-local-ai-agent/): Context compaction stopped my local AI agent crashing: 10 of 24 runs down to 0. But its summaries kept only 19 of 123 exact facts. 72 runs, with data.
+
+## About
+
+- [About](https://shivanggoria.vercel.app/about/): Shivang Goria is a PGDM student at XLRI and a former data scientist at Deloitte. Projects in geometry, scientific data, statistics and local AI.

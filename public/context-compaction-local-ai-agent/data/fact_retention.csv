@@ -1,0 +1,5 @@
+task_group,summaries,facts_read_before,facts_kept_in_summary
+protocol_constants,6,41,7
+policy_rules,6,36,0
+migration_chain,6,32,2
+debugging_and_refactor,3,14,10

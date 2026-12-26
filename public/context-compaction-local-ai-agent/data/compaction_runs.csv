@@ -1,0 +1,25 @@
+task,task_type,compaction,repeat_guard,runs,solved,wrong_answer,context_overflow,timeout_530s,step_limit_40
+protocol_constants,values spread across files,off,on,3,0,0,3,0,0
+protocol_constants,values spread across files,on,on,3,0,0,0,3,0
+protocol_constants,values spread across files,on,off,3,0,0,0,3,0
+policy_rules,values spread across files,off,on,3,0,0,3,0,0
+policy_rules,values spread across files,on,on,3,1,1,0,1,0
+policy_rules,values spread across files,on,off,3,0,3,0,0,0
+migration_chain,values spread across files,off,on,3,0,0,3,0,0
+migration_chain,values spread across files,on,on,3,0,1,0,2,0
+migration_chain,values spread across files,on,off,3,0,1,0,2,0
+noisy_pipeline,debugging,off,on,3,3,0,0,0,0
+noisy_pipeline,debugging,on,on,3,3,0,0,0,0
+noisy_pipeline,debugging,on,off,3,3,0,0,0,0
+misleading_trace,debugging,off,on,3,3,0,0,0,0
+misleading_trace,debugging,on,on,3,3,0,0,0,0
+misleading_trace,debugging,on,off,3,3,0,0,0,0
+stale_lock_hint,trap,off,on,3,3,0,0,0,0
+stale_lock_hint,trap,on,on,3,3,0,0,0,0
+stale_lock_hint,trap,on,off,3,3,0,0,0,0
+flaky_test,trap,off,on,3,3,0,0,0,0
+flaky_test,trap,on,on,3,3,0,0,0,0
+flaky_test,trap,on,off,3,3,0,0,0,0
+currency_refactor,refactor,off,on,3,0,0,1,0,2
+currency_refactor,refactor,on,on,3,0,0,0,0,3
+currency_refactor,refactor,on,off,3,0,0,0,1,2
