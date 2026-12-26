@@ -3,3 +3,4 @@
 > On an everyday laptop (AMD Ryzen AI 9 HX 370, 24 GB RAM, no discrete GPU), a local coding agent running Qwen3-Coder-30B-A3B in llama.cpp slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three fixes recovered most of it. A CPU attention routine that reads shared memory once made generation 2.05× faster on real agent tasks. Saving the processed prompt to disk cut session resume from 141–194 seconds to 0.39 seconds. Fixing one harness bug cut total agent time by 32%.
 
 - [Full article](https://shivanggoria.github.io/local-ai-coding-agent-laptop/)
+- [Part 2: context compaction on a local AI agent, 72 runs measured](https://shivanggoria.vercel.app/context-compaction-local-ai-agent/): context compaction cut crashes from 10 of 24 runs to 0, but its summaries kept only 19 of 123 exact facts.
