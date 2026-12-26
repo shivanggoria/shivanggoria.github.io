@@ -32,6 +32,7 @@ const IM=['p0.webp','p1.webp','p2.webp'].map((s,i)=>{const m=new Image;m.src=s;m
 function photoDraw(X,Y,f){const s=Math.max(W,H)*1.9;for(const m of IM){if(!m.complete||!m.naturalWidth)continue;const q=s*m.fov/f;if(q<Math.min(W,H)*.25||q>9e4)continue;x.globalAlpha=photo*cl((q/Math.min(W,H)-.25)*3);const over=Math.max(1,q/(4*Math.max(W,H))),k=m.naturalWidth,h=k/over/2;x.imageSmoothingQuality='high';x.drawImage(m.soft||m,k/2-h,k/2-h,2*h,2*h,X-q/over/2,Y-q/over/2,q/over,q/over)}x.globalAlpha=1}
 function draw2(dt){x.setTransform(dpr,0,0,dpr,0,0);x.globalCompositeOperation='source-over';x.fillStyle='#07090d';x.fillRect(0,0,W,H);
  const thick=cl(V.S/14,.35,1.4),flat=V.z<1;
+ $('cr').hidden=photo<.02;
  if(photo>0){const s=at(T0,PP[0],OO[0]),f=.8*Math.pow(.0009,zoom);photoDraw(s[0],s[1],f);put(STAR,s[0],s[1],mix(8,40,zoom),cl(zoom*3-1.6))}
  x.globalCompositeOperation='lighter';x.lineCap='round';
  // the invisible weight, stretched through time
