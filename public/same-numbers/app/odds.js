@@ -61,7 +61,7 @@ function scene(g,W,H,D,pins,glow=0){const R=EARTH,L=Math.max(.03,D),lg=Math.log1
  g.globalAlpha=1}
 
 /* ---------- the page around it ---------- */
-if(typeof document!=='undefined'&&typeof part!=='undefined'&&(!part||part==='odds'))(()=>{
+if(typeof document!=='undefined'&&(!part||part==='odds'))(()=>{
  const inp=[...document.querySelectorAll('.quad input')],out=[...document.querySelectorAll('.quad i')],cv=$('road'),n0=x=>Math.round(x).toLocaleString('en-US');
  const metres=d=>d<1?n0(d*1000)+' mm':d<1000?(d<100?d.toFixed(1):n0(d))+' m':(d<1e5?(d/1000).toFixed(1):n0(d/1000))+' km';
  const rowsText=n=>n<1e6?n0(n)+(n===1?' row':' rows')+' drawn':n<1e9?(n/1e6).toFixed(n<1e8?1:0)+' million rows drawn':(n/1e9).toFixed(n<1e11?1:0)+' billion rows drawn';
@@ -72,7 +72,8 @@ if(typeof document!=='undefined'&&typeof part!=='undefined'&&(!part||part==='odd
  const labels=()=>{$('dist').textContent=metres(total/1000);$('many').textContent=total?rowsText(total):'No rows drawn yet';for(let k=1;k<5;k++){let c=0;for(let j=k;j<5;j++)c+=hits[j];const e=$('f'+k);e.textContent=c?'found '+(c<1e6?n0(c):(c/1e6).toFixed(1)+' million'):'';e.classList.toggle('on',c>0)}};
  const reset=()=>{stop();want=inp.map(e=>+e.value);r=seedRnd();total=0;hits=[0,0,0,0,0];pins=[];ones=0;age=0;flown=false;show=0;glow=0;paintRow(null,0);labels();draw(0);$('oddsay').textContent='Change the four numbers if you like, then start.';$('hold').textContent='Start drawing rows'};
  const stop=()=>{running=false;cancelAnimationFrame(raf);if(total&&!flown){$('hold').textContent='Keep drawing';const b=hits[4]?4:hits[3]?3:hits[2]?2:hits[1]?1:0;$('oddsay').textContent=`${rowsText(total)}. The best so far: ${b===4?'all four numbers. That is extremely rare.':b?b+' of 4 numbers.':'none of the 4 numbers.'}`}};
- const step=t=>{if(!running)return;const dt=Math.min(.1,(t-prev)/1000||.016);prev=t;age+=dt;show-=dt;glow=Math.max(0,glow-dt*2.2);
+ // the time is read from one clock, because the frame's own time can lie behind it on some devices
+ const step=()=>{if(!running)return;const t=performance.now(),dt=Math.max(0,Math.min(.1,(t-prev)/1000||.016));prev=t;age+=dt;show-=dt;glow=Math.max(0,glow-dt*2.2);
   // slow at first, so that single rows can be seen, then as fast as this device can
   let left=Math.max(age*7>total&&total<8?1:0,Math.floor(Math.min(3e8,6*Math.exp(1.9*Math.min(age,12))*dt+(age<3?Math.random():0)))),best=0;const t0=performance.now(),had=total;
   while(left>0){const n=Math.min(left,total<5e4?left:150000),x=tries(n,want,r);for(let k=1;k<5;k++)hits[k]+=x.hit[k];for(const[i,k]of x.at){if(k>best)best=k;if(k===1&&ones<600){ones++;pins.push([(total+i+1)/1000,1])}else if(k>1&&pins.length<3000)pins.push([(total+i+1)/1000,k])}total+=n;left-=n;if(performance.now()-t0>7)break}
@@ -84,8 +85,8 @@ if(typeof document!=='undefined'&&typeof part!=='undefined'&&(!part||part==='odd
  const hb=$('hold');let skip=false;hb.onpointerdown=e=>{skip=true;if(running){stop();down=0}else{start();down=performance.now()}};hb.onpointerup=()=>{if(running&&down&&performance.now()-down>650)stop();down=0};hb.onpointercancel=()=>{if(running&&down)stop();down=0;skip=false};hb.onclick=e=>{if(skip){skip=false;return}running?stop():start()};hb.oncontextmenu=e=>e.preventDefault();
  $('far').onclick=()=>{stop();flown=true;const a=Math.max(.03,total/1000),near=2.2e7,T=calm()?0:6500,t0=performance.now();$('oddsay').textContent='';let done=false;
   const text=()=>{const h=speed>1e6?656.1e9/speed/3600:0;$('dist').textContent='656,100 km';$('many').textContent='656 billion rows, on average';$('oddsay').textContent=`Four matching numbers take 16 trips round the Earth, one millimetre at a time.${h?` At the speed your device just reached, that is about ${h<1.5?'an hour':h<48?n0(h)+' hours':n0(h/24)+' days'} without a break.`:''}`;$('hold').textContent='Start again'};
-  const go=t=>{const u=T?Math.min(1,(t-t0)/T):1,x=Math.min(1,u/.45),e=x*x*(3-2*x),y=Math.max(0,(u-.45)/.55),z=1-(1-y)**2,D=u<.45?a*(near/a)**e:near+(FOUR-near)*z;glow=.3;draw(Math.max(D,a));if(u<1){$('dist').textContent=metres(D);$('many').textContent=D>LAP?`${Math.floor(D/LAP)} ${D<2*LAP?'time':'times'} round the Earth`:rowsText(D*1000);raf=requestAnimationFrame(go)}else if(!done){done=true;text();buzz([15,90,32])}};
-  cancelAnimationFrame(raf);T?raf=requestAnimationFrame(go):go(t0)};
+  const go=()=>{const u=T?Math.min(1,Math.max(0,(performance.now()-t0)/T)):1,x=Math.min(1,u/.45),e=x*x*(3-2*x),y=Math.max(0,(u-.45)/.55),z=1-(1-y)**2,D=u<.45?a*(near/a)**e:near+(FOUR-near)*z;glow=.3;draw(Math.max(D,a));if(u<1){$('dist').textContent=metres(D);$('many').textContent=D>LAP?`${Math.floor(D/LAP)} ${D<2*LAP?'time':'times'} round the Earth`:rowsText(D*1000);raf=requestAnimationFrame(go)}else if(!done){done=true;text();buzz([15,90,32])}};
+  cancelAnimationFrame(raf);T?raf=requestAnimationFrame(go):go()};
  inp.forEach((e,i)=>{e.oninput=()=>{e.value=e.value.replace(/\D/g,'');if(e.value.length===3){reset();if(i<3&&document.activeElement===e)inp[i+1].focus()}};e.onfocus=()=>e.select()});
  document.addEventListener('visibilitychange',()=>document.hidden&&running&&stop());if(typeof IntersectionObserver==='function')new IntersectionObserver(e=>{if(!e[0].isIntersecting&&running)stop()}).observe(cv);
  let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>!running&&draw(flown?FOUR:total/1000),150)});reset();window.ODDS={get state(){return{total,hits,speed,running,flown}}}})();

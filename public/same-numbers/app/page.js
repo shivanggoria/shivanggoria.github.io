@@ -34,7 +34,7 @@ function build(){const n=+$('edit').value;KEEP=null;$('stage').classList.toggle(
 const marks=el=>[...el.querySelectorAll('.n')];
 function words(r){const n=r.common.size,few=r.na<8||r.nb<8,own=mode==='own';
  const t=r.found?'Match. Chance alone is a very unlikely reason.':few?'Too few specific numbers to say.':n===0?'Nothing in common.':r.s>=12?(own?'Many numbers match.':'Missed by the search.'):'Too little in common. It could be chance.';
- const s=r.found?'':few?'The search needs at least 8 numbers with three digits or more in each table.':n===0?'That’s what almost every pair looks like.':r.s>=12?(own?'They are in a different arrangement. Compare the marked numbers yourself.':'Too few of them stand next to each other for the search to notice.'):'';
+ const s=r.found?'':few?'The search needs at least 8 numbers with three digits or more in each table.':n===0?'That’s what almost every pair looks like.':r.s>=12?(own?'Too few of them stand in telling runs of four for the search to call it a match. Compare the marked numbers yourself.':'Too few of them stand next to each other for the search to notice.'):'';
  return[t,s]}
 const count=n=>{$('cnt').textContent=mode==='demo'?`${n} of 30 numbers in common`:`${n} number${n===1?'':'s'} in common`};
 function verdict(r,moment){const was=$('v').classList.contains('yes'),[t,s]=words(r);count(r.common.size);$('vt').textContent=t;$('vs').textContent=s;$('v').classList.toggle('yes',r.found);$('bar').style.transform=`scaleX(${Math.min(1,r.s/72)})`;
@@ -97,6 +97,7 @@ function reorder(){if(busy){stop();lit=true}const quiet=calm(),was={};if(!quiet)
 function swap(m){stop();mode=m;lit=false;build();idle();$('cmp').textContent='Compare the two tables';if(!calm())for(const id of['A','B'])$(id).animate([{opacity:.2,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE})}
 $('cmp').onclick=()=>{stop();compare()};$('edit').oninput=edit;$('sr').onclick=()=>{rows=!rows;reorder()};$('sc').onclick=()=>{cols=!cols;reorder()};
 $('honest').onclick=()=>swap(mode==='plain'?'demo':'plain');
+const toOwn=()=>{$('own').open=true;$('own').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});$('ta').focus({preventScroll:true})};$('toown').onclick=toOwn;if(location.hash==='#own')setTimeout(toOwn,60);
 $('mine').onclick=()=>{if(!$('ta').value.trim()||!$('tb').value.trim()){$('need').textContent='Paste something into both boxes first.';return}$('need').textContent='';swap('own');compare()};$('back').onclick=()=>swap('demo');
 build();idle();
 let tw;addEventListener('resize',()=>{clearTimeout(tw);tw=setTimeout(()=>lit&&wire(last),120)});if(D.fonts&&D.fonts.ready)D.fonts.ready.then(()=>lit&&wire(last));
