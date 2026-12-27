@@ -4,7 +4,7 @@ const F0=BACK,R0=norm(cross(F0,[0,0,1])),U0=cross(R0,F0);
 const gl=$('gl').getContext('webgl',{antialias:false,alpha:false}),ov=$('ov'),g=ov.getContext('2d');
 let W=0,H=0,dpr=1,stars=null,nst=0,birth,now=Date.now(),stops=[],at=-1,busy=false,dirty=true;
 const cam={s:0,h:0,yaw:0,dy:0,dp:0,goal:0,wide:0,glow:1,ps:0,fly:false,free:0,away:0};          // light years back along the line, height above it, turn, dragged look
-const tilt=()=>W<700?.21:0;                          // on a phone, look a little higher so the words don't cover the stars
+const tilt=()=>W<700?H<700?.185:.21:0;                          // on a phone, look a little higher so the words don't cover the stars
 const FOV=()=>(W>H?62:70)*D+cam.wide;
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
 let lastBuzz=0;const buzz=(p,gap=0)=>{const n=performance.now();if(n-lastBuzz<gap||still)return;lastBuzz=n;try{navigator.vibrate?.(p)}catch{}};   // phones that can't vibrate just skip it
@@ -54,11 +54,11 @@ const FONT=(s,w=500)=>`${w} ${s}px Figtree,"Segoe UI",system-ui,sans-serif`;
 let used=[];
 function tag(x,y,t,col,s=16,w=700){g.font=FONT(s,w);const tw=g.measureText(t).width;x=Math.max(8,Math.min(W-tw-8,x));const r=[x-6,y-s,tw+12,s*1.5];if(used.some(u=>r[0]<u[0]+u[2]&&r[0]+r[2]>u[0]&&r[1]<u[1]+u[3]&&r[1]+r[3]>u[1]))return false;used.push(r);g.lineWidth=4;g.strokeStyle='#05060bcc';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);return true}
 function over(){
- g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);used=[$('txt'),$('bar')].map((e,i)=>{const r=e.getBoundingClientRect();return i?[0,r.top+44,W,r.height]:[0,0,W,r.height-50]});
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);used=[$('txt'),$('bar')].map((e,i)=>{const r=e.getBoundingClientRect();return i?[0,r.top+54,W,r.height]:[0,0,W,r.height-50]});
  if(cam.free){const e=proj(add(E,mul(VD,1))),C=1+(3500+cam.away)/6371;if(e&&C>25){g.fillStyle='#cfe3ff';if(C>300){g.beginPath();g.arc(e[0],e[1],1.6,0,7);g.fill()}if(C<3e5)tag(e[0]+14,e[1]+5,'the Earth','#cfe3ff',15)}halo();const q=proj([0,0,0]);if(q&&cam.away>4e7&&q[0]>0&&q[0]<W&&q[1]>0&&q[1]<H)tag(q[0]+24,q[1]-14,'the Sun','#fff',15);return}
  const home=cam.s<1e-7;
  if(home){ // the sky from Earth: a circle one fingertip wide, and the Square of Pegasus to find it by
-  const q=['Markab','Scheat','Alpheratz','Algenib'].map(n=>proj(mul(SQ[n],1e4)));if(q.every(Boolean)){g.strokeStyle='#8fa3d466';g.lineWidth=1.2;g.beginPath();q.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.stroke()}
+  const q=['Markab','Scheat','Alpheratz','Algenib'].map(n=>proj(mul(SQ[n],1e4)));if(q.every(Boolean)){const y=$('txt').getBoundingClientRect().bottom-50;g.save();g.beginPath();g.rect(0,y,W,H);g.clip();g.strokeStyle='#8fa3d466';g.lineWidth=1.2;g.beginPath();q.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.stroke();g.restore()}
   const c=proj(mul(BACK,1));if(c){const r=Math.tan(.75*D)/K[1]*H/2;g.strokeStyle='#ffb454';g.lineWidth=2;g.beginPath();g.arc(c[0],c[1],r,0,7);g.stroke();g.beginPath();g.moveTo(c[0]+r+3,c[1]);g.lineTo(c[0]+r+20,c[1]);g.stroke();tag(c[0]+r+26,c[1]+5,'you were born there','#ffb454')}
   if(q.every(Boolean))tag(q[1][0]+8,q[1][1]-10,'Square of Pegasus','#c4cbe2',14,500);return}
  // the line itself

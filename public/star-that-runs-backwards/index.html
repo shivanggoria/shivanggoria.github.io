@@ -38,7 +38,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px clamp(20px,3vw,40px);border-top:1px solid #ffffff2b;padding-top:22px;margin-top:32px}.facts dt{font-size:14px;color:var(--dim)}.facts dd{margin:3px 0 0;line-height:1.4}
 #notes ul{padding-left:1.1em;margin-top:10px;color:#c9d9d3}#notes li{margin-top:8px}
 footer{padding:24px max(5vw,18px) 40px;color:var(--dim);font-size:14px}
-@media(max-width:760px){.two,.cards,.ctl{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#top p{font-size:16px;margin-top:10px}#strip{height:104px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .dial{grid-column:1/-1;grid-row:2}.row button{padding:0 13px;font-size:15px}.big{font-size:21px}#real,#fold{height:300px}#stage{min-height:700px}}
+@media(max-width:760px){.two,.cards,.ctl{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#top p{font-size:16px;margin-top:10px}#strip{height:88px}.row{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}.row .dial{grid-column:1/-1;grid-row:2}.row button{padding:0 13px;font-size:15px}.big{font-size:21px}#real,#fold{height:300px}#stage{min-height:600px}}
 </style><link rel="canonical" href="https://shivanggoria.vercel.app/star-that-runs-backwards/">
 <meta name="author" content="Shivang Goria">
 <meta name="robots" content="max-image-preview:large">
@@ -50,7 +50,7 @@ footer{padding:24px max(5vw,18px) 40px;color:var(--dim);font-size:14px}
 <meta property="og:image:alt" content="Why does this star seem to run backwards?">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:860px}}dd{overflow-wrap:anywhere}</style>
+<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:640px}}dd{overflow-wrap:anywhere}</style>
 </head><body>
 <section id="stage"><canvas id="sky" role="img" aria-label="Earth from above the North Pole, turning. Once in each turn a telescope in California faces a pulsing star and records how bright it is"></canvas>
 <div id="top"><h1>This star seems to run backwards</h1><p>Twice a day it flares up fast and fades slowly. A telescope that sees it once a night records the reverse: a slow climb over weeks, then a drop.</p></div>
@@ -103,7 +103,7 @@ let T=SID,turn=.72,ph=.62,rate=.17,mode='auto',clock=0,looks=[],last=0,vis=1,tot
 /* the telescope faces the star when the turn count passes a whole number. ph is the star's pulse, 0 at its brightest */
 const adv=()=>T/P-2;
 function step1(dt){const d=rate*dt,n0=Math.floor(turn),t0=turn;turn+=d;for(let k=n0+1;k<=Math.floor(turn);k++){const p=wrap(ph+(k-t0)*T/P);seenP=p;looks.push(p);total++;flash=1;if(rate<1)vib(10)}ph=wrap(ph+d*T/P);while(looks.length>400)looks.shift();flash=Math.max(0,flash-dt*(rate<1?1.1:9))}
-function scene(){const[g,w,h]=fit($('sky')),m=w<760,R=m?Math.min(w*.31,h*.15):Math.min(h*.215,w*.19),ex=m?w*.17:w*.3,cy=m?Math.min(h*.5,h-286-R):Math.min(h*.51,h-236-R),sx=m?w*.76:w*.72,rr=m?w*.155:Math.min(h*.13,w*.11);g.fillStyle='#04100f';g.fillRect(0,0,w,h);
+function scene(){const[g,w,h]=fit($('sky')),m=w<760,tp=$('top').offsetHeight+10,bt=$('dock').offsetTop-8,R=m?Math.min(w*.31,(bt-tp)/2):Math.min(h*.215,w*.19),ex=m?Math.max(w*.17,Math.min(R+10,w*.24)):w*.3,cy=m?(tp+bt)/2:Math.min(h*.51,h-236-R),sx=m?w*.76:w*.72,rr=m?Math.min(w*.155,(bt-tp)*.5-26):Math.min(h*.13,w*.11);g.fillStyle='#04100f';g.fillRect(0,0,w,h);
  for(let i=0;i<170;i++){const z=.5+rnd(i,3)**5*1.7;g.globalAlpha=.15+.55*rnd(i,4);g.fillStyle=rnd(i,5)<.25?'#ffd9b0':'#d8ecf5';g.fillRect(rnd(i,1)*w,rnd(i,2)*h,z,z)}
  const a=-turn*TAU,fast=ss((rate-.7)/2.2);/* the image has Greenwich at the right; east runs anticlockwise */
  const tl=116.86/180*Math.PI;g.globalAlpha=1;g.save();g.translate(ex,cy);

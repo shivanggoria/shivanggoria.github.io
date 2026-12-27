@@ -127,6 +127,8 @@ canvas.ring{max-width:600px;margin-inline:auto}
 .ask{background:#e9efe6;color:#10201a}.ask h2{font-size:clamp(32px,4.4vw,58px)}.ask .in{margin-top:12px;max-width:58ch}.asks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px;margin-top:36px}.asks a{color:inherit;text-decoration:none}.asks img{width:100%;height:auto;aspect-ratio:1200/630;object-fit:cover;border-radius:10px;display:block;background:#000}.asks h3{font-size:25px;line-height:1.15;margin-top:12px;text-wrap:balance}.asks a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.18em}@media(max-width:1000px){.asks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.asks{grid-template-columns:minmax(0,1fr);gap:28px}}
 @media(min-width:821px){footer .cols{grid-template-columns:1.1fr 1.2fr 1.4fr 1fr .8fr}}
 
+@media(max-width:760px) and (orientation:portrait){.hero.river{min-height:920px}}
+
 /* the hands-on part of each page */
 .do{background:var(--db);color:var(--di)}.do-in{display:grid;gap:0 clamp(32px,6vw,88px);grid-template:"t x" "n x"/minmax(0,1fr) minmax(0,1.08fr)}.do-t{grid-area:t;align-self:end}.do-n{grid-area:n;align-self:start}.do-n p{margin:14px 0 0;max-width:34em}.do-t h2{margin:0 0 18px;font-size:clamp(29px,3.5vw,46px)}.do-t p{margin:0;max-width:34em}
 .do-x{grid-area:x;align-self:center;width:100%;max-width:560px;justify-self:center;display:grid;gap:12px}.do canvas,.do video{width:100%;display:block}.do video{border-radius:12px;background:#0004;opacity:.001;transition:opacity .4s}.do video.on{opacity:1}

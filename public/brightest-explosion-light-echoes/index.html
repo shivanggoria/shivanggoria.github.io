@@ -25,7 +25,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #notes{background:var(--mint);color:var(--ink)}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px clamp(20px,3vw,40px);border-top:2px solid var(--ink);padding-top:22px;margin-top:30px}.facts dt{font-size:14.5px;color:#456660}.facts dd{margin:3px 0 0;line-height:1.35;font-weight:500}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,80px);margin-top:48px}.two p,.two ul{margin-top:10px}.two ul{padding-left:1.1em}.two li{margin-top:7px}
 footer{padding:0 max(4vw,18px) 40px;font-size:14.5px;background:var(--mint);color:#456660}
-@media(max-width:820px){#top{width:auto;right:18px}#top p{font-size:16px;line-height:1.4;margin-top:9px}.row{grid-template-columns:minmax(0,1fr)}.btns button{padding:0 14px;font-size:15px}.hg,.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#earth{max-width:330px}}
+@media(max-width:820px){#top{width:auto;right:18px}#top p{font-size:16px;line-height:1.4;margin-top:9px}.row{grid-template-columns:minmax(0,1fr)}.btns button{padding:0 14px;font-size:15px}#dock .btns{flex-wrap:nowrap;gap:6px}#dock .btns button{flex:1 1 auto;min-height:44px;padding:0 6px;font-size:13.5px}#dock{padding-top:24px}.hg,.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}#earth{max-width:330px}}
 </style><link rel="canonical" href="https://shivanggoria.vercel.app/brightest-explosion-light-echoes/">
 <meta name="author" content="Shivang Goria">
 <meta name="robots" content="max-image-preview:large">
@@ -37,7 +37,7 @@ footer{padding:0 max(4vw,18px) 40px;font-size:14.5px;background:var(--mint);colo
 <meta property="og:image:alt" content="What did the brightest explosion ever seen light up?">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:860px}}dd{overflow-wrap:anywhere}</style>
+<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:640px}}dd{overflow-wrap:anywhere}</style>
 </head><body><main>
 <section id="stage"><canvas id="sky" role="img" aria-label="Rings of X-ray light growing in the sky. Turned to the side, the rings pull apart into separate dust clouds at different distances across the Milky Way"></canvas><canvas id="ink" aria-hidden="true"></canvas>
 <div id="top"><h1>What did the brightest explosion ever seen light up?</h1><p class="lead">On 9 October 2022 a flash from a dying star, about two billion light-years away, swept past Earth. It lasted minutes. For days after, it lit up dust clouds in our own galaxy, and we saw them as growing rings of X-rays.</p></div>
@@ -70,7 +70,7 @@ const CL=[[592,'a generation before Gutenberg’s printing press'],[1000,'around
 let mode=0,day=.8,yaw=0,pos=4.72,auto=1,cw=0,ch=0,tn=0,goal=null,lastC=-1;
 const zOf=l=>(l-3.62)*1;let acc=null,buf=null;
 function draw(){const c=$('sky');cw=c.clientWidth;ch=c.clientHeight;if(!cw)return;const m=cw<820,q=Math.min(1,(m?470:1000)/cw),W=Math.round(cw*q),H=Math.round(ch*q),g=c.getContext('2d');if(c.width!==W||c.height!==H||!buf||buf.width!==W){c.width=W;c.height=H;buf=g.createImageData(W,H);acc=new Float32Array(W*H*3)}
- acc.fill(0);const turn=ss(yaw/84),cx=W*(m?.5:lerp(.7,.52,turn)),cy=H*(m?.5:lerp(.44,.5,turn)),S=(m?W*.47:Math.min(H*.36,W*.25))/12.6,A=yaw*R,ca=Math.cos(A),sa=Math.sin(A),ZL=W*(m?.385:.36),tl=.16*sa,sq=Math.sqrt(day),hi=mode===2;
+ acc.fill(0);const turn=ss(yaw/84),tp=$('top').offsetTop+$('top').offsetHeight+8,bt=$('dock').offsetTop+$('say').offsetTop-46-18*turn,cx=W*(m?.5:lerp(.7,.52,turn)),cy=m?(tp+bt)/2*q:H*lerp(.44,.5,turn),S=(m?Math.min(W*.47,(bt-tp)/2*q):Math.min(H*.36,W*.25))/12.6,A=yaw*R,ca=Math.cos(A),sa=Math.sin(A),ZL=W*(m?.385:.36),tl=.16*sa,sq=Math.sqrt(day),hi=mode===2;
  for(let i=0;i<N;i++){if(st[i]*sq>12.6)continue;const x=ux[i]*sq*S,y=-uy[i]*sq*S,z=zOf(L[i])*ZL,X=cx-x*ca+z*sa,Y=cy+y*(1-.1*sa)-x*tl,xi=X|0,yi=Y|0;if(xi<1||yi<1||xi>=W-2||yi>=H-2)continue;let w=I[i];if(hi){const d=Math.abs(L[i]-pos);w*=d<.05?1.9:.3}const a=X-xi,b=Y-yi,k=(yi*W+xi)*3,k2=k+W*3,q=K[i]*3,r=LUT[q]*w,gg=LUT[q+1]*w,B=LUT[q+2]*w,p=(1-a)*(1-b),s=a*(1-b),t=(1-a)*b,v=a*b;acc[k]+=r*p;acc[k+1]+=gg*p;acc[k+2]+=B*p;acc[k+3]+=r*s;acc[k+4]+=gg*s;acc[k+5]+=B*s;acc[k2]+=r*t;acc[k2+1]+=gg*t;acc[k2+2]+=B*t;acc[k2+3]+=r*v;acc[k2+4]+=gg*v;acc[k2+5]+=B*v}
  const o=buf.data,ex=(m?1.5:1.15)*(1+.5*turn);for(let k=0,j=0;j<o.length;j+=4,k+=3){o[j]=4+251*(1-Math.exp(-acc[k]*ex));o[j+1]=16+239*(1-Math.exp(-acc[k+1]*ex));o[j+2]=15+240*(1-Math.exp(-acc[k+2]*ex));o[j+3]=255}g.putImageData(buf,0,0);
  /* scale and labels */
