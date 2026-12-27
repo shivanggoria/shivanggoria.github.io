@@ -131,7 +131,7 @@ canvas.ring{max-width:600px;margin-inline:auto}
 
 /* the hands-on part of each page */
 .do{background:var(--db);color:var(--di)}.do-in{display:grid;gap:0 clamp(32px,6vw,88px);grid-template:"t x" "n x"/minmax(0,1fr) minmax(0,1.08fr)}.do-t{grid-area:t;align-self:end}.do-n{grid-area:n;align-self:start}.do-n p{margin:14px 0 0;max-width:34em}.do-t h2{margin:0 0 18px;font-size:clamp(29px,3.5vw,46px)}.do-t p{margin:0;max-width:34em}
-.do-x{grid-area:x;align-self:center;width:100%;max-width:560px;justify-self:center;display:grid;gap:12px}.do canvas,.do video{width:100%;display:block}.do video{border-radius:12px;background:#0004;opacity:.001;transition:opacity .4s}.do video.on{opacity:1}
+.do-x{grid-area:x;align-self:center;width:100%;max-width:560px;justify-self:center;display:grid;gap:12px}.do canvas,.do video{width:100%;display:block}.do video[poster]{opacity:1!important}.do video{border-radius:12px;background:#0004;opacity:.001;transition:opacity .4s}.do video.on{opacity:1}
 .do output{display:block;min-height:3em;font-size:18px;line-height:1.45}.do .btn{--accent:var(--da);--on:var(--db);justify-self:start}.do button.btn{border:0;font:inherit;font-weight:600;cursor:pointer}.do [hidden]{display:none!important}
 .do .btn.line{color:var(--di)}
 .rg{display:grid;gap:2px}.rg input{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;background:none;cursor:grab;touch-action:pan-y}.rg input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--di) 28%,transparent)}.rg input::-moz-range-track{height:6px;border-radius:3px;background:color-mix(in srgb,var(--di) 28%,transparent)}
