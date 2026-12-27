@@ -40,6 +40,15 @@
      "value": "public, max-age=604800"
     }
    ]
+  },
+  {
+   "source": "/india/(gp|t|n|d|p)/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=86400"
+    }
+   ]
   }
  ]
 }

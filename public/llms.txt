@@ -10,6 +10,7 @@
 
 ## Questions answered with real recordings and records
 
+- [India in 3D: people, villages, rail and rivers on one map](https://shivanggoria.vercel.app/india/): A 3D map of India from public data. Search 6.5 lakh village names, ride a train, follow rain to the sea, and see people, power lines and phone speeds.
 - [A star much like our Sun lost 94% of its light](https://shivanggoria.vercel.app/a-star-went-dark/): In summer 2025 a star much like the Sun, 4,800 light years away in Aquila, lost 94% of its light and came back. Find it in the real photograph, then see its record, the likely cause and what isn’t proven.
 - [Can a star orbit nothing?](https://shivanggoria.vercel.app/can-a-star-orbit-nothing/): A small dead star 650 light-years away circles an empty spot every 173 days. Uncover the ring from Gaia’s real measurements, then add weight to the middle until the star keeps time. It takes about ten Suns.
 - [Why does this star seem to run backwards?](https://shivanggoria.vercel.app/star-that-runs-backwards/): A pulsing star flares fast and fades slowly. A telescope that sees it once a night records the reverse. Change the length of Earth’s day, or pick the hour of the look, and watch the real record turn round.
