@@ -50,7 +50,7 @@ footer{padding:22px max(5vw,18px) 40px;font-size:14px;color:var(--soft);backgrou
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.png" sizes="96x96" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>@media(max-width:820px) and (orientation:portrait){#land,#land+#ink{min-height:640px}}</style>
-<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:860px}}</style>
+<style>@media(max-width:820px) and (orientation:portrait){#stage,#stage>#sky,#stage>#ink,#storm>#sky,#storm>#ink{min-height:860px}}dd{overflow-wrap:anywhere}</style>
 </head><body>
 <section id="stage"><canvas id="globe" role="img" aria-label="A globe. A line from California can be turned in any direction. At about 20 degrees east of north, 202 earthquake instruments agree, and the line crosses East Greenland"></canvas>
 <div id="top"><h1>What shook the whole Earth every 92 seconds for nine days?</h1><p id="sub">On 16 September 2023, earthquake instruments around the world picked up a slow, even pulse that fitted no earthquake. Here are 202 of them, in California. Turn the line until they agree on where it came from.</p></div>
@@ -194,6 +194,6 @@ let lt=0;function tick(now){const dt=Math.min(.1,(now-last)/1e3||0);last=now;if(
  requestAnimationFrame(tick)}
 const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id;seen[k]=e.isIntersecting;if(k==='fj'&&e.isIntersecting){loadLand();landDirty=1;if(e.intersectionRatio>.55&&!ran&&!still){ran=1;setTimeout(()=>{if(fallT<0)$('fall').click()},2600)}}}},{threshold:[0,.3,.6],rootMargin:'200px'});for(const k in seen)io.observe($(k));
 const draw=()=>{scene();sum();land();spec();tank()};let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)}).observe(document.body);document.fonts?.ready.then(draw);words();note();draw();
-if(still)setInterval(()=>{if(landDirty){landDirty=0;land()}},300);else requestAnimationFrame(tick);
+if(still)setInterval(()=>{if(landDirty){landDirty=0;land()}},300);else requestAnimationFrame(tick);setTimeout(loadLand,1200);
 window.__t={set:o=>{if('aim'in o){aim=shown=o.aim;touched=1}if('fall'in o){fallT=o.fall;loadLand()}if('yaw'in o)yaw=o.yaw;if('clock'in o)clock=o.clock},st:()=>({aim,shown,found,best,a:agree(shown)[0],HT:!!HT,pic:Object.keys(pic),LW,LH}),land,scene,sum,seen}
 }</script><style>.sg-end{position:relative;z-index:5;background:#071315;color:#f1ece0;font:500 17px/1.4 system-ui,sans-serif;padding:26px 20px calc(26px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 30px;align-items:center;letter-spacing:0;text-align:left}.sg-end a{color:inherit;text-underline-offset:.2em;padding:8px 0;display:inline-block}.sg-end b{font-weight:700;margin-right:auto}.sg-end a:focus-visible{outline:3px solid #ffc24b;outline-offset:3px}</style><nav class="sg-end" aria-label="More from this site"><b><a href="/">Shivang Goria</a></b><a href="/tonga-explosion-over-your-town/">When did the 2022 Tonga explosion pass over your town?</a><a href="/longest-lightning-bolt/">How long can a lightning bolt be?</a></nav></body></html>
