@@ -30,8 +30,8 @@ const other=async v=>{const k=key(v);if(told[k])return told[k];const c_=await to
 export const read=async v=>{if(indic(v)&&!nagari(v))return other(v);if(!nagari(v)){const l=(await book()).en[sq(v)];if(l)told[key(v)]=l;return l||v}
  const k=key(v);if(told[k])return told[k];const T=(await book()).hi;if(T[k])return told[k]=T[k];const S=spell(k);let b=S[0],m=0;if(S.length>1&&slot(b)>=0){const seen=new Set();for(const s of S){const f=fold(s);if(seen.has(f))continue;seen.add(f);const n=await tally(s);if(n>m){m=n;b=s}}}return told[k]=cap(b)};
 const tally=async v=>{const i=slot(v);if(i<0)return null;const D=await part(i);let n=0;for(const k of starts(D,v))n+=D.at[k+1]-D.at[k];return n};
-export const count=async v=>{const l=indic(v)?await read(v):v,n=await tally(l);if(n!==0||l!==v)return n;const o=await read(v);return o===v?0:tally(o)};
+export const count=async v=>{const l=indic(v)?await read(v):v,n=await tally(l);if(n!==0||l!==v)return n;const o=await read(v),m=o===v?0:await tally(o);if(m)return m;/* towns the census files under another name, like Kurukshetra */return towns().then(()=>town(v)?1:0).catch(()=>0)};
 export const cap=s=>s.replace(/(^|[\s-])([a-z])/g,(_,a,b)=>a+b.toUpperCase());
 const nf=new Intl.NumberFormat('en-IN');
-export const line=(v,n)=>HI?(n?`${nf.format(n)} गाँव`:'ऐसा गाँव नहीं मिला'):n?`${nf.format(n)} ${n===1?'village':'villages'}`:'No village yet';
+export const line=(v,n)=>HI?(n?`${nf.format(n)} ${n===1?'जगह':'जगहें'}`:'ऐसी जगह नहीं मिली'):n?`${nf.format(n)} ${n===1?'place':'places'}`:'Nothing found yet';
 export const starting=(v,n)=>HI?(n?`“${v}” से शुरू होते हैं`:`“${v}” से शुरू होने वाला`):`${n===1||!n?'starts':'start'} with ${told[key(v)]||cap(v)}`;

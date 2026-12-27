@@ -1,0 +1,5 @@
+// Numbers kept as pixels, read without a canvas. Some browsers change canvas pixels a little to stop tracking, and one changed pixel can bend a railway line.
+// file: gzip of [mode, width, height as 16-bit numbers] and planes of bytes. mode 1: each byte is the step from the one on its left, 2: from the one above. +8: grey, one plane
+export const raw=async u=>{try{const r=await fetch(u.replace(/\.webp$/,'.rgb'));if(!r.ok)throw 0;const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),[f,w,h]=new Uint16Array(b,0,3),m=f&7,s=new Uint8Array(b,6),n=w*h,d=new Uint8ClampedArray(n*4),t=new Uint8Array(n);
+ for(let c=0;c<3;c++){const o=c*n;if(!(c&&f&8))for(let k=0;k<n;k++)t[k]=s[o+k]+(m===1&&k%w?t[k-1]:m===2&&k>=w?t[k-w]:0);for(let k=0;k<n;k++)d[k*4+c]=t[k]}for(let k=3;k<n*4;k+=4)d[k]=255;return{width:w,height:h,data:d}}
+catch{const b=await(await fetch(u)).blob(),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)}};

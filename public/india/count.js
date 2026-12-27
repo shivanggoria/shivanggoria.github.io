@@ -1,10 +1,10 @@
 // What is under your thumb: real people, places, trains, quakes, rock and crops inside a circle, counted in well under a millisecond.
 // Units: 1 = 1,000 km. x east, z south, zero at 22.5 N 82 E (the same true-area map as slab.js), so a circle is the same size anywhere.
-const X0=-1.42,Z0=-1.66,C=.0025,W=1180,H=1352,GC=.01,GW=295,GH=338,B=.06,BW=52,BH=60;
+import {raw} from './raw.js';const X0=-1.42,Z0=-1.66,C=.0025,W=1180,H=1352,GC=.01,GW=295,GH=338,B=.06,BW=52,BH=60;
 export const ROCK=['not mapped','river mud and sand','Deccan lava, 66 million years old','young soft rock, 3 to 66 million years old','granite','ancient basement rock, over 540 million years old','changed rock','other lava','old layered rock, 66 to 540 million years old'];
 // json, gzipped and carried in a picture's pixels; the plain file is the fallback
-const zj=async u=>{try{const b=await(await fetch(u+'.webp')).blob(),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height).data,o=new Uint8Array(d.length/4*3);for(let k=0,j=0;k<d.length;k+=4){o[j++]=d[k];o[j++]=d[k+1];o[j++]=d[k+2]}const n=new DataView(o.buffer).getUint32(0,true);return await new Response(new Blob([o.subarray(4,4+n)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}catch{return(await fetch(u+'.json')).json()}};
-const px=async u=>{const b=await(await fetch(u)).blob(),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)};
+const zj=async u=>{try{const d=(await raw(u+'.webp')).data,o=new Uint8Array(d.length/4*3);for(let k=0,j=0;k<d.length;k+=4){o[j++]=d[k];o[j++]=d[k+1];o[j++]=d[k+2]}const n=new DataView(o.buffer).getUint32(0,true);return await new Response(new Blob([o.subarray(4,4+n)]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}catch{return(await fetch(u+'.json')).json()}};
+const px=raw;
 export async function load(base='d/',o={}){
  const[pp,gr,D,Wl]=await Promise.all([px(base+'people.webp'),px(base+'ground.webp'),zj(base+'points'),zj(base+'wells').then(j=>j.w)]);
  // running sums along each row: a circle is then only 40 subtractions

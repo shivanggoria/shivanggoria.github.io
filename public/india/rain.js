@@ -1,15 +1,15 @@
 // Upstream of you: every drop of rain that runs downhill to your town, the people who live on that land, and the drop's way on to the sea.
-import {HI,L as hx,sea as sn} from './lang.js';
+import {raw} from './raw.js';import {HI,L as hx,sea as sn} from './lang.js';
 // d/flow.webp holds one direction for each 2.5 km square, worked out from the height of the land (Copernicus). d/rise.webp is that height.
 const X0=-1.69,Z0=-1.66,CE=.0025,W=1348,H=1352,OX=108,DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1],LN=[2.5,3.5355,2.5,3.5355,2.5,3.5355,2.5,3.5355];
 const img=u=>new Promise((ok,no)=>{let n=0;const go=()=>{const i=new Image;i.onload=()=>ok(i);i.onerror=()=>++n>4?no(Error(u)):setTimeout(go,300*n*n);i.src=u};go()}),px=(i,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0,w,h);return g.getImageData(0,0,w,h).data};
 // the two pictures are fetched quietly once the page is settled, so this door also opens without a network
-let PRE=null;const both=(base='d/')=>PRE||=Promise.all([img(base+'flow.webp'),img(base+'rise.webp'),fetch(base+'names.json').then(r=>r.json()).catch(()=>({n:[],e:[]}))]).catch(e=>{PRE=null;throw e});export const early=()=>both().catch(()=>{});
+let PRE=null;const both=(base='d/')=>PRE||=Promise.all([raw(base+'flow.webp'),img(base+'rise.webp'),fetch(base+'names.json').then(r=>r.json()).catch(()=>({n:[],e:[]}))]).catch(e=>{PRE=null;throw e});export const early=()=>both().catch(()=>{});
 // ---- the arithmetic ----
 // one copy of the land for every door that needs it
 let LAND=null;export const river=(C,base)=>LAND||=lay(C,base).catch(e=>{LAND=null;throw e});
 async function lay(C,base='d/'){
- const[fi,ri,nj]=await both(base),q=px(fi,W,H),n=W*H,D=new Int8Array(n),nm=new Uint8Array(n),NE=new Map,nx=new Int32Array(n).fill(-1),den=new Float32Array(n);
+ const[fi,ri,nj]=await both(base),q=fi.data,n=W*H,D=new Int8Array(n),nm=new Uint8Array(n),NE=new Map,nx=new Int32Array(n).fill(-1),den=new Float32Array(n);
  for(let k=0;k<n;k++){const v=Math.round(q[k*4]/28);D[k]=v-1;nm[k]=q[k*4+1]>127?1:0;if(v>0&&v<9)nx[k]=k+DX[v-1]+W*DY[v-1]}
  {let k=0;for(let i=0;i<nj.e.length;i+=2){k+=nj.e[i];NE.set(k,nj.n[nj.e[i+1]])}}
  // the rivers a way runs down, in order: [name, from km, to km]. A square keeps the name of the one below it, unless its own is written down

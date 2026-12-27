@@ -1,6 +1,6 @@
 // More of India, each file loaded only when it's first asked for: phone signal, the family health survey, flights.
-const once=f=>{let p=null;return()=>p||=f().catch(e=>{p=null;throw e})};
-const pic=async u=>{const b=await(await fetch(u)).blob(),i=await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height)};
+import {raw} from './raw.js';const once=f=>{let p=null;return()=>p||=f().catch(e=>{p=null;throw e})};
+const pic=raw;
 // bytes, gzipped and carried in a picture's pixels
 export const bytes=async u=>{const{data:d}=await pic(u),o=new Uint8Array(d.length/4*3);for(let k=0,j=0;k<d.length;k+=4){o[j++]=d[k];o[j++]=d[k+1];o[j++]=d[k+2]}const n=new DataView(o.buffer).getUint32(0,true);return new Response(new Blob([o.subarray(4,4+n)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()};
 const kept={};export const more=(base='d/')=>kept[base]||=make(base);
