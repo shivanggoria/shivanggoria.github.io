@@ -192,7 +192,7 @@ let lt=0;function tick(now){const dt=Math.min(.1,(now-last)/1e3||0);last=now;if(
  if(seen.fj&&ready){if(fallT>=0){const p=fallT;fallT+=dt;if(!buzzed&&fallT>2.2){buzzed=1;vib([40,60,90])}if((p<4.5)!==(fallT<4.5))note()}if(now-lt>30&&(landDirty||fallT>=0)){lt=now;landDirty=0;land()}}
  if(seen.why){tp+=dt*TAU/per()*20;tank()}}
  requestAnimationFrame(tick)}
-const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id;seen[k]=e.isIntersecting;if(k==='fj'&&e.isIntersecting){loadLand();landDirty=1;if(e.intersectionRatio>.55&&!ran&&!still){ran=1;setTimeout(()=>{if(fallT<0)$('fall').click()},2600)}}}},{threshold:[0,.3,.6],rootMargin:'200px'});for(const k in seen)io.observe($(k));
+const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id;seen[k]=e.isIntersecting;if(k==='fj'&&!e.isIntersecting)ran=0;if(k==='fj'&&e.isIntersecting){loadLand();landDirty=1;if(e.intersectionRatio>.55&&!ran&&!still){ran=1;setTimeout(()=>{if(fallT<0)$('fall').click()},2600)}}}},{threshold:[0,.3,.6],rootMargin:'200px'});for(const k in seen)io.observe($(k));
 const draw=()=>{scene();sum();land();spec();tank()};let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)}).observe(document.body);document.fonts?.ready.then(draw);words();note();draw();
 if(still)setInterval(()=>{if(landDirty){landDirty=0;land()}},300);else requestAnimationFrame(tick);setTimeout(loadLand,1200);
 window.__t={set:o=>{if('aim'in o){aim=shown=o.aim;touched=1}if('fall'in o){fallT=o.fall;loadLand()}if('yaw'in o)yaw=o.yaw;if('clock'in o)clock=o.clock},st:()=>({aim,shown,found,best,a:agree(shown)[0],HT:!!HT,pic:Object.keys(pic),LW,LH}),land,scene,sum,seen}

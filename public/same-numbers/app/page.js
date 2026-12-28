@@ -122,4 +122,4 @@ function run(tap){const N=+$('r1').value,n=+$('r2').value;sim={...chance(N,n),N,
 const labels=()=>{$('o1').textContent=f(+$('r1').value);$('o2').textContent=$('r2').value};
 $('go').onclick=()=>run(true);$('r1').oninput=$('r2').oninput=labels;$('r1').onchange=$('r2').onchange=()=>run(true);labels();
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>sim&&ring(1),150)});
-if(!part||part==='chance'){if(typeof IntersectionObserver==='function'){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();run()}},{threshold:.35});io.observe(cv)}else run()}
+if(!part||part==='chance'){if(typeof IntersectionObserver==='function'){let out=true;const io=new IntersectionObserver(e=>{const x=e.at(-1);if(x.isIntersecting&&out){out=false;run()}else if(!x.intersectionRatio)out=true},{threshold:[0,.35]});io.observe(cv)}else run()}

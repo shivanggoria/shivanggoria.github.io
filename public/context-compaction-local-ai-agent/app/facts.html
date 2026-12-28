@@ -42,6 +42,6 @@ r.oninput=()=>{hand=true;v.pause();const t=r.value/1000*(F-1)/FPS;v.currentTime=
 v.onplay=v.onpause=v.onseeked=icon;v.onended=()=>{show(F);icon();buzz([8,50,8])};v.onerror=()=>v.remove();v.querySelector('source:last-of-type').onerror=()=>{v.style.display='none';show(F)};
 show(0);icon();
 if(calm)v.addEventListener('loadedmetadata',()=>{v.currentTime=v.duration;show(F)},{once:true});
-else new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>{if(!hand)v.play().catch(()=>{})},700)}},{threshold:.7}).observe(st);
+else new IntersectionObserver(e=>{if(e[0].isIntersecting){setTimeout(()=>{if(!hand){v.currentTime=0;v.play().catch(()=>{})}},700)}else if(!hand)v.pause()},{threshold:.7}).observe(st);
 new ResizeObserver(()=>{if(parent!==window)parent.postMessage({type:'embed-height',id:'facts',height:Ceil()},'*')}).observe(document.body);function Ceil(){return Math.ceil(document.body.getBoundingClientRect().height)}
 </script></body></html>

@@ -137,7 +137,7 @@ $('town').onfocus=e=>e.target.select();$('town').onblur=()=>{shut();if(town)$('t
 const seen={storm:1,over:0};let last=0,big=0;function tick(now){const dt=Math.min(.1,(now-last)/1e3||0);last=now;if(!document.hidden){const b=B[cur];
  if(seen.storm&&b.z&&b.tex){const d=dt*rate;T+=d;step(d);if(T>b.T+5.5)reset();const a=performance.now();draw();ms=ms*.93+(performance.now()-a)*.07;if(ms>26&&cap_>560){cap_-=140;ms=14}}
  if(seen.over){if(mt<bo.T){mt+=dt*2.2;md=1}if(md){md=0;map()}}}requestAnimationFrame(tick)}
-const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id;if(k==='over'&&e.isIntersecting&&!big){big=1;mt=still?99:0;load('C')}seen[k]=e.isIntersecting}},{threshold:[0,.25]});for(const k in seen)io.observe($(k));
+const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id;if(k==='over'&&e.isIntersecting&&!big){big=1;mt=still?99:0;load('C')}if(k==='over'&&!e.isIntersecting&&big&&!still)mt=0;seen[k]=e.isIntersecting}},{threshold:[0,.25]});for(const k in seen)io.observe($(k));
 let rq=0;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{draw();map()})}).observe(document.body);document.fonts?.ready.then(map);
 {let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}z=ALT[z]||z;place(TW.find(t=>t.z===z)||TW.find(t=>t.n==='London'))}
 show('A');if(still)setInterval(()=>{if(dirty){dirty=0;step(0);draw()}},250);else requestAnimationFrame(tick);

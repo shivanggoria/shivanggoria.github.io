@@ -29,7 +29,7 @@ for(const c of $$('canvas.ring')){const g=c.getContext('2d'),N=24,S=1200;c.width
   g.lineWidth=1.5;for(let i=0;i<N;i++)for(let j=i+1;j<N;j++){const d=Math.hypot(X[i]-X[j],Y[i]-Y[j])/S,near=Math.max(0,1-d/.16)*(1-k);g.strokeStyle=near>.05?`rgba(255,${120-60*near|0},${70},${.25+.6*near})`:`rgba(255,194,75,${.13+.09*k+.10*Math.max(0,Math.sin((i*7+j*3)*.9+spin*30))*k})`;g.beginPath();g.moveTo(X[i],Y[i]);g.lineTo(X[j],Y[j]);g.stroke()}
   for(let i=0;i<N;i++){g.shadowColor='#ffc24b';g.shadowBlur=34;g.fillStyle='#fff6e2';g.beginPath();g.arc(X[i],Y[i],10.5,0,7);g.fill()}g.shadowBlur=0};
  const tick=t=>{if(!seen)return;const dt=Math.min(.05,(t-last)/1000);last=t;if(!calm){k=Math.min(1,k+dt/2.6);spin+=dt*.035}draw();if(!calm)requestAnimationFrame(tick)};
- new IntersectionObserver(e=>{const n=e.at(-1).isIntersecting;if(n&&!seen){seen=true;last=performance.now();requestAnimationFrame(tick)}else if(!n)seen=false},{threshold:.25}).observe(c)}
+ new IntersectionObserver(e=>{const n=e.at(-1).isIntersecting;if(n&&!seen){seen=true;last=performance.now();requestAnimationFrame(tick)}else if(!n){seen=false;if(!calm){k=0;draw()}}},{threshold:.25}).observe(c)}
 // ---- charts that act out what they show, the first time they are in view
-const io=new IntersectionObserver(E=>{for(const e of E)if(e.isIntersecting){e.target.classList.add('play');io.unobserve(e.target)}},{threshold:.35});$$('.act').forEach(e=>io.observe(e));
+const io=new IntersectionObserver(E=>{for(const e of E){if(e.isIntersecting)e.target.classList.add('play');else if(!e.intersectionRatio)e.target.classList.remove('play')}},{threshold:[0,.35]});$$('.act').forEach(e=>io.observe(e));
 };document.readyState==='loading'?addEventListener('DOMContentLoaded',go):go()})();
