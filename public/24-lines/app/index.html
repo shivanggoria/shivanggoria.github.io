@@ -59,10 +59,10 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}label input{width
 <body><a id="site-home" href="/24-lines/" style="display:block;position:relative;z-index:9;padding:12px 16px;font:600 16px/1.3 system-ui,sans-serif;color:inherit;text-underline-offset:.2em">Read the article</a><script>if(top!==self)document.getElementById("site-home").remove()</script>
 <main>
  <nav aria-label="Steps" id="nav"></nav>
- <div id="view"><canvas id="c" role="img" aria-label="Lines through one point"></canvas><div id="seg" role="group" aria-label="Ways to look at the 24 lines"></div><p id="note"></p><span id="old" aria-hidden="true">public table</span></div>
+ <div id="view"><canvas id="c" role="img" aria-label="Lines through one point"></canvas><div id="seg" role="group" aria-label="Ways to look at the 24 lines"></div><p id="note"></p><span id="old" aria-hidden="true">old table record</span></div>
  <div id="panel">
   <div class="num"><div id="deg">0.00°</div><div>between the closest pair<br><span id="ov"></span></div></div>
-  <div id="track"><canvas id="t" role="img" aria-label="Scale from worse to better, with the public table, the new arrangement and the proven limit marked"></canvas></div>
+  <div id="track"><canvas id="t" role="img" aria-label="Scale from worse to better, with the old table record, the new arrangement and the proven limit marked"></canvas></div>
   <div id="text" aria-live="polite"><h1 id="head"></h1><p id="say"></p></div>
   <div class="row"><button id="main" class="b go wide"></button><button id="b1" class="b"></button><button id="b3" class="b"></button><button id="b2" class="b">About</button></div>
  </div>
@@ -72,7 +72,7 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}label input{width
  <p><b>The puzzle.</b> Take 24 lines through one point, in a space with six complex dimensions. Turn them so that even the closest two are as far apart as possible. No proof of the best answer is known. The same puzzle turns up in compressed sensing, digital fingerprinting and quantum measurement.</p>
  <p><b>The picture.</b> In the ring, each dot is a line and each join is a pair. The bars show the same 276 pairs. Red is too close, blue has room to spare. The loops are a 3D shadow: one complex line, drawn in three of its space’s twelve real directions, is a loop.</p>
  <p><b>The land.</b> Its height is the overlap of the closest pair, worked out here for 6,561 arrangements. It is a curved sheet bent through nine arrangements, eight where ordinary searches stopped and the new one. The full problem has 205 directions to move in, so this is a slice, and the bottoms are stretched so that small differences show.</p>
- <p><b>The score to beat.</b> Mathematicians keep a public table called Game of Sloanes. Its entry for this puzzle is 0.36998252, and the best other public answer found was 0.36959000. This one is <b>0.36594201</b>, and every one of its 276 pairs sits at the same angle. That is why the bars are level.</p>
+ <p><b>The score it beat.</b> Mathematicians keep a public table called Game of Sloanes. Its entry for this puzzle was 0.36998252 until 29 December 2026, when this one replaced it, and the best other public answer found was 0.36959000. This one is <b>0.36594201</b>, and every one of its 276 pairs sits at the same angle. That is why the bars are level.</p>
  <p><b>It seems to have an exact formula.</b> Divide 1 by the square of the score and you get the number z that solves</p>
  <p class="eqn">z&#179; &#8722; 16z&#178; + 83z &#8722; 144 = 0</p>
  <p>It matches to 200 digits. There is no proof by algebra yet.</p>
@@ -292,7 +292,7 @@ function draw(){const m=Math.min(W,H),R=Math.min(W*.43,H*.44)*(1-.1*A.seg),cx=W/
 
 // ---- scale under the picture
 const tc=$('t'),tg=tc.getContext('2d');let mark=0,drawn='';
-const S3={lo:0,hi:66,m:[[63.4349,'best possible 63.4°',1,'right']]},S24={lo:67.3,hi:69,m:[[deg(TABLE),'public table 68.29°',1,'right'],[deg(REC),'new 68.53°',0,'center'],[deg(LIMIT),'proven limit 68.83°',1,'center']]};
+const S3={lo:0,hi:66,m:[[63.4349,'best possible 63.4°',1,'right']]},S24={lo:67.3,hi:69,m:[[deg(TABLE),'old record 68.29°',1,'right'],[deg(REC),'new 68.53°',0,'center'],[deg(LIMIT),'proven limit 68.83°',1,'center']]};
 function track(d){const s=step<1?(yours?{...S3,m:[...S3.m,[yours,`you ${yours.toFixed(1)}°`,0,'center']]}:S3):S24,w=tc.width/dpr,h=tc.height/dpr,g=tg,y=h/2,x=v=>8+(w-16)*clamp((v-s.lo)/(s.hi-s.lo));mark+=(x(d)-mark)*(calm?1:.35);if(Math.abs(x(d)-mark)<.05)mark=x(d);const key=[step,mark.toFixed(1),w,h,busy==='hunt'?tries:0,!!hist,yours].join();if(key===drawn)return;drawn=key;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.lineCap='round';
  if(step===4&&hist){const mx=Math.max(...hist,1),n=hist.length;for(let i=0;i<n;i++)if(hist[i]){const k=hist[i]/mx,X=8+(w-16)*(i+.5)/n;g.fillStyle='rgba(74,168,184,.75)';const b=2+k*(y-9);g.fillRect(X-(w-16)/n*.4,y-3-b,(w-16)/n*.8,b)}}
  g.strokeStyle='#24393b';g.lineWidth=4;g.beginPath();g.moveTo(8,y);g.lineTo(w-8,y);g.stroke();
@@ -346,14 +346,14 @@ function dig(){marbles=[];text('Why searches get stuck','Every spot on this land
  btn('main','Next: the answer',()=>go(3));btn('b1','Drop a marble',()=>drop());btn('b3','Deepest hole',()=>drop(.47,-.33))}
 function drop(u,v){if(!sheet||A.land<.6)return;if(roll&&roll.k!==undefined)marbles.push(roll);if(marbles.length>14)marbles.shift();if(u===undefined){let n=0;do{u=Math.random()*1.7-.85;v=Math.random()*1.7-.85}while(n++<9&&Math.hypot(u-.34,v+.2)<.32)}
  roll={u,v,a:0,b:0,h:9,fall:1,t:0,path:[]};busy='roll';text('Why searches get stuck','Rolling down. The number is the real angle of the closest pair at each spot on the way.')}
-function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}The blue line marks the public table’s level, and only one hole goes below it.`)}
- else{lock([18,50,18,50,45]);text('The deepest hole here','This is the new arrangement, <b>68.53°</b>, below the public table’s level. In a test, 6,830 ordinary searches all missed it. Whether a deeper hole exists elsewhere isn’t known.')}}
+function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}The blue line marks the table’s old record, and only one hole goes below it.`)}
+ else{lock([18,50,18,50,45]);text('The deepest hole here','This is the new arrangement, <b>68.53°</b>, below the table’s old record. In a test, 6,830 ordinary searches all missed it. Whether a deeper hole exists elsewhere isn’t known.')}}
 
 // 4: the answer
 let morph=null;
 // carry each line to the nearest free line of the answer, so that the change is as small as it can be
 function match(F){const T=new Float64Array(L6.N),used=new Set();for(let i=0;i<N;i++){let b=-1,bv=-1,br=1,bi=0;for(let j=0;j<N;j++){if(used.has(j))continue;let r=0,m=0;for(let k=0;k<12;k+=2){const a=rec[j*12+k],c=rec[j*12+k+1],x=F[i*12+k],y=F[i*12+k+1];r+=a*x+c*y;m+=a*y-c*x}const s=Math.hypot(r,m);if(s>bv){bv=s;b=j;br=r/s;bi=m/s}}used.add(b);for(let k=0;k<12;k+=2){const a=rec[b*12+k],c=rec[b*12+k+1];T[i*12+k]=a*br-c*bi;T[i*12+k+1]=a*bi+c*br}}return T}
-const SAY4='All 276 pairs are <b>68.53°</b> apart. If these were balls, each would touch all 23 others. <b>Pull a dot</b> out of place and let go.',SAY5='All 276 pairs are at <b>68.53°</b>, so the bars are level. In the public table’s entry the closest pairs are at 68.29°.',SAY0='The 24 loops are the shadow of the new arrangement. The angles between them don’t survive in a shadow. Drag to turn it.';
+const SAY4='All 276 pairs are <b>68.53°</b> apart. If these were balls, each would touch all 23 others. <b>Pull a dot</b> out of place and let go.',SAY5='All 276 pairs are at <b>68.53°</b>, so the bars are level. In the table’s old record the closest pairs were at 68.29°.',SAY0='The 24 loops are the shadow of the new arrangement. The angles between them don’t survive in a shadow. Drag to turn it.';
 function settled(){busy='';lock([18,50,18,50,45]);to('old',1,500);seg(true);text('The new arrangement',view===2?SAY5:[SAY0,SAY4,SAY5][view]);btn('b1','Check exactly',check)}
 function reveal(from){btn('main','Next: search for it',()=>go(4));text('The new arrangement','The same 24 lines are moving from a dead end to the new arrangement.');busy='run';const k=marbles.map(m=>m.k).filter(Boolean).pop();
  if(from!==1&&from!==3||view===0){X=anchors?Float64Array.from(anchors[k||3]):X;}

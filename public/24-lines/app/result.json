@@ -17,7 +17,7 @@
   "equiangular": "to more than 200 digits, not proven",
   "tight_frame": false,
   "suggested_closed_form": "z = 1/coherence^2 is the real root of z^3 - 16z^2 + 83z - 144 = 0 (numerical, not proven)",
-  "status": "Best found in the comparison above. Not proven optimal. Not yet reviewed by an outside mathematician. Not yet in the Game of Sloanes table.",
+  "status": "Best found in the comparison above. Not proven optimal. Not yet reviewed by an outside mathematician. In the Game of Sloanes table as the record for 24 lines in six dimensions since 29 December 2026, credited SGO.",
   "author": "Shivang Goria",
   "credit": "Assisted by AI: Claude, by Anthropic, was used for the search, the checks and the writing.",
   "date": "2026-12-27",
