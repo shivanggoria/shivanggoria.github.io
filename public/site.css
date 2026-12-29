@@ -146,3 +146,4 @@ canvas.ring{max-width:600px;margin-inline:auto}
 @media(max-width:820px){.do-in{grid-template:"t" "x" "n"/minmax(0,1fr);row-gap:22px}.do-x{max-width:480px}.do-n p:first-child{margin-top:0}}
 @media(prefers-reduced-motion:reduce){.ln2.on,.tiles,.tiles img,.pic2 .raw{transition:none;animation:none}}
 @media(max-width:560px){footer .cols{grid-template-columns:1fr 1fr;gap:28px 20px}footer .cols>:nth-child(-n+2){grid-column:1/-1}footer .cols>:nth-child(4){grid-column:2;grid-row:3/span 2}}@media(max-width:820px){.lab .cards{display:grid;grid-template-columns:1fr 1fr;gap:28px 16px;overflow:visible}}#india.same{background:#12333a;color:#f3f7f4;--accent:#ffc24b;--on:#1a1500}.stick{top:0;padding:10px 0;background:var(--bg)}
+@media(min-width:561px) and (max-width:820px){footer .cols{grid-template-columns:1.6fr 1fr 1.1fr 1.1fr;gap:28px 24px}footer .cols>:first-child{grid-column:1/-1}.next .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
