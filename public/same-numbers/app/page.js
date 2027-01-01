@@ -18,7 +18,10 @@ let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const CELLS=[
 const RO=[3,0,5,2,4,1],CO=[3,1,5,2,4];let TA=[],TB=[];
 const value=(i,j,n)=>{const s=H[i+1][j],c=i*5+j-1,at=CELLS.indexOf(c);if(at>=n)return s;const d=+s.slice(-1);return s.slice(0,-1)+((d+3+c%4)%10||9)};
 const orderR=()=>rows?RO:[0,1,2,3,4,5],orderC=()=>cols?CO:[1,2,3,4,5];
-const read=s=>s.trim().split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(/\s*[|;]\s*|\s{2,}/));
+// cells from a spreadsheet come with tabs; a CSV has commas, which must not be taken for thousands
+const csvRows=s=>{const R=[];let r=[],c='',q=0;for(let i=0;i<s.length;i++){const x=s[i];if(q){if(x==='"')s[i+1]==='"'?(c+='"',i++):q=0;else c+=x}else if(x==='"'&&!c)q=1;else if(x===','){r.push(c);c=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&s[i+1]==='\n')i++;r.push(c);R.push(r);r=[];c=''}else c+=x}r.push(c);R.push(r);return R.filter(r=>r.some(c=>c.trim()))};
+const isCsv=s=>{const L=s.trim().split(/\r?\n/).slice(0,40).filter(l=>l.trim());if(L.length<2||L.some(l=>/\t|\||;/.test(l)))return false;const R=csvRows(L.join('\n')),w=R[0].length;return w>1&&R.filter(r=>r.length===w).length>=R.length*.8&&!L.every(l=>/ {2,}/.test(l))};
+const read=s=>{s=s.replace(/^\ufeff/,'');return isCsv(s)?csvRows(s):s.trim().split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(/\s*[|;]\s*|\s{2,}/))};
 const cell=c=>esc(c).replace(/\d[\d,]*(?:[.·]\d+)?/g,m=>{const n=informative(m)[0];return n?`<i class="n" data-v="${n}">${m}</i>`:m});
 const sheet=(el,t,R)=>{el.classList.toggle('wide',mode==='own');el.innerHTML=`<h3>${esc(t)}</h3><table>${R.slice(0,80).map(r=>'<tr>'+r.map(c=>`<td>${cell(c)}</td>`).join('')+'</tr>').join('')}</table>`};
 let KEEP=null; // the example's own number elements, kept so that they can travel when the order changes
@@ -29,7 +32,7 @@ function build(){const n=+$('edit').value;KEEP=null;$('stage').classList.toggle(
  else if(mode==='plain'){TA=DEMO['bread-rising-at-altitude'];TB=DEMO['ice-cream-sales-and-shade'];sheet($('A'),'Bread rising at altitude',TA);sheet($('B'),'Ice cream sales and shade',TB)}
  else{TA=read($('ta').value);TB=read($('tb').value);sheet($('A'),'First table',TA);sheet($('B'),'Second table',TB)}
  last=compareTables(TA,TB);
- $('ov').textContent=n+' of 30';$('ec').hidden=mode!=='demo';$('sr').hidden=$('sc').hidden=mode!=='demo';$('honest').hidden=mode==='own';$('back').hidden=mode!=='own';
+ $('ov').textContent=n+' of 30';$('ec').hidden=mode!=='demo';$('sr').hidden=$('sc').hidden=mode!=='demo';$('honest').hidden=mode==='own';$('back').hidden=mode!=='own';$('take').hidden=true;
  $('sr').setAttribute('aria-pressed',rows);$('sc').setAttribute('aria-pressed',cols);$('honest').setAttribute('aria-pressed',mode==='plain')}
 const marks=el=>[...el.querySelectorAll('.n')];
 function words(r){const n=r.common.size,few=r.na<8||r.nb<8,own=mode==='own';
@@ -79,7 +82,7 @@ async function compare(){const my=++token;busy=true;lit=false;paint();wire(null)
     return new Promise(r=>an.onfinish=()=>{c.remove();land();if(my===token)x.t[0].animate([{transform:'scale(1.22)'},{transform:'none'}],{duration:240,easing:EASE});r()})}}
   stage.append(f);await Promise.all([...jobs,...J.filter(x=>x.run).map(x=>x.run())]);
   if(my!==token)return;await wait(110);if(my!==token)return}
- lit=true;busy=false;paint();wire(last,true);verdict(last,true);$('cmp').textContent='Compare again'}
+ lit=true;busy=false;paint();wire(last,true);verdict(last,true);$('take').hidden=mode!=='own'||!last.common.size;$('cmp').textContent='Compare again'}
 const stop=()=>{token++;busy=false;D.querySelectorAll('.fly,.scan').forEach(e=>e.remove())};
 
 /* changing numbers: only the changed ones turn over */
@@ -97,7 +100,12 @@ function reorder(){if(busy){stop();lit=true}const quiet=calm(),was={};if(!quiet)
 function swap(m){stop();mode=m;lit=false;build();idle();$('cmp').textContent='Compare the two tables';if(!calm())for(const id of['A','B'])$(id).animate([{opacity:.2,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:320,easing:EASE})}
 $('cmp').onclick=()=>{stop();compare()};$('edit').oninput=edit;$('sr').onclick=()=>{rows=!rows;reorder()};$('sc').onclick=()=>{cols=!cols;reorder()};
 $('honest').onclick=()=>swap(mode==='plain'?'demo':'plain');
-const toOwn=()=>{$('own').open=true;$('own').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});$('ta').focus({preventScroll:true})};$('toown').onclick=toOwn;if(location.hash==='#own')setTimeout(toOwn,60);
+const toOwn=()=>{$('own').scrollIntoView({block:'start',behavior:calm()?'auto':'smooth'});$('ta').focus({preventScroll:true})};$('toown').onclick=toOwn;if(location.hash==='#own')setTimeout(toOwn,60);
+for(const[f,t]of[['fa','ta'],['fb','tb']])$(f).onchange=async e=>{const x=e.target.files[0];if(!x)return;if(x.size>3e6){$('need').textContent='That file is over 3 MB. Keep only the table you want to compare.';return}const s=await x.text();if(/\u0000/.test(s.slice(0,2000))){$('need').textContent='That is not a CSV file. In Excel, use Save as and pick CSV, or copy the cells and paste them.';return}$(t).value=s;$('need').textContent='Opened '+x.name+'.'};
+// taking the answer away: which numbers, and where they stand in each table
+const places=(T)=>{const M=new Map;T.forEach((r,i)=>r.forEach((c,j)=>informative(c).forEach(n=>{M.has(n)||M.set(n,[]);M.get(n).push(`row ${i+1}, column ${j+1}`)})));return M};
+$('tsave').onclick=()=>{const a=places(TA),b=places(TB),q=v=>'"'+String(v).replace(/"/g,'""')+'"',L=[['number','in the first table','in the second table'],...[...last.common].map(n=>[n,(a.get(n)||[]).join('; '),(b.get(n)||[]).join('; ')])],u=URL.createObjectURL(new Blob(['\ufeff'+L.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),l=D.createElement('a');l.href=u;l.download='shared-numbers.csv';D.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4e3)};
+$('tcopy').onclick=async()=>{const[t,x]=words(last),T=`Two tables compared at shivanggoria.vercel.app/same-numbers/app/\n${last.common.size} specific numbers in common (${last.na} in the first table, ${last.nb} in the second). ${last.runs} runs of four neighbours match.\n${t} ${x}\nShared: ${[...last.common].slice(0,60).join(', ')}${last.common.size>60?' and more':''}\nA match does not show why the tables agree.`;let ok=false;try{await navigator.clipboard.writeText(T);ok=true}catch(e){}$('tcopy').textContent=ok?'Copied':'Your browser blocked copying';setTimeout(()=>$('tcopy').textContent='Copy the result',2200)};
 $('mine').onclick=()=>{if(!$('ta').value.trim()||!$('tb').value.trim()){$('need').textContent='Paste something into both boxes first.';return}$('need').textContent='';swap('own');compare()};$('back').onclick=()=>swap('demo');
 build();idle();
 let tw;addEventListener('resize',()=>{clearTimeout(tw);tw=setTimeout(()=>lit&&wire(last),120)});if(D.fonts&&D.fonts.ready)D.fonts.ready.then(()=>lit&&wire(last));

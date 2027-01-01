@@ -8,6 +8,11 @@
 - [How often do two scientific papers print the same table?](https://shivanggoria.vercel.app/same-numbers/): The tables of 510,000 scientific papers, compared by computer. 1,466 pairs share runs of the same numbers. How the search works, and how much is chance.
 - [Summaries Stopped My Laptop's AI Agent Crashing, but They Lost 85% of the Facts](https://shivanggoria.vercel.app/context-compaction-local-ai-agent/): Context compaction stopped my local AI agent crashing: 10 of 24 runs down to 0. But its summaries kept only 19 of 123 exact facts. 72 runs, with data.
 
+## Tools
+
+- [Claim Breaker](https://shivanggoria.vercel.app/claim-breaker/): Enter the three numbers behind a claim such as "users of this feature stay longer" and see how strong selection bias would have to be to erase it or reverse it.
+- [Do two tables share their numbers?](https://shivanggoria.vercel.app/same-numbers/app/): Paste two tables or open two CSV files and see the runs of numbers they have in common, and how likely that is by chance.
+
 ## Questions answered with real recordings and records
 
 - [India in 3D: people, villages, rail and rivers on one map](https://shivanggoria.vercel.app/india/): A 3D map of India from public data. Search 6.5 lakh village names, ride a train, follow rain to the sea, and see people, power lines and phone speeds.
@@ -27,7 +32,6 @@
 
 ## Experiments
 
-- [Claim Breaker](https://shivanggoria.vercel.app/claim-breaker/): Enter the three numbers behind a claim such as "users of this feature stay longer" and see how strong selection bias would have to be to erase it or reverse it.
 - [Not blank](https://shivanggoria.vercel.app/not-blank/): The page looks plain grey because it alternates two opposite pictures faster than the eye can follow. A screenshot catches one of them. Add your own.
 - [One grain](https://shivanggoria.vercel.app/one-grain/): 60,000 bouncing grains line up as a cat, then words, then a cup of coffee. Moving one grain by a thousandth of its width stops the next picture from forming.
 - [Unmix](https://shivanggoria.vercel.app/unmix/): 24,000 colliding grains scatter a picture, then run backwards until every grain is where it started. Move one grain first and the picture doesn't return.

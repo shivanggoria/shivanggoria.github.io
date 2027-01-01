@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Compare two tables: do they share numbers?</title>
+<title>Compare two tables: do they share the same numbers?</title>
 <link rel="canonical" href="https://shivanggoria.vercel.app/same-numbers/">
-<meta name="description" content="Paste two tables to see which numbers they share and whether chance could explain it.">
+<meta name="description" content="Paste two tables or open two CSV files to see which numbers they share, and whether chance could explain it. Free, and nothing is uploaded.">
 <style>
 :root{color-scheme:light dark;--ink:light-dark(#17140a,#f5f0de);--bg:light-dark(#fffdf4,#15130c);--dim:light-dark(#6d6650,#b3ab91);--line:light-dark(#d9d2ba,#3b3626);--y:#ffd43b;--red:light-dark(#d9260f,#ff8168);--card:light-dark(#fff,#1f1c12);--e:cubic-bezier(.2,.75,.2,1)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
@@ -39,17 +39,20 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 .eg{margin:16px 0 0;min-height:104px;border-left:4px solid var(--y);padding:2px 0 2px 14px;transition:opacity .35s}.eg span{display:inline-block;background:var(--y);color:#17140a;border-radius:4px;padding:0 7px;margin:3px 4px 0 0;font-weight:700;font-variant-numeric:tabular-nums}
 .embed main{padding:4px 2px 14px}.embed body{background:transparent;overflow:hidden}.embed h1,.embed h2,.embed .lead,.embed details,.embed #toown{display:none}.embed section+section{margin:0;padding:0;border:0}.embed .row:first-of-type{margin-top:2px}.embed .lab{margin-top:4px}
 [hidden]{display:none!important}@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important}}
+#own{margin-top:6px}#own .op{position:relative;display:inline-flex;margin-top:8px;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}#own .op input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}#own .op:focus-within{outline:3px solid var(--red);outline-offset:2px}#own textarea{border-color:light-dark(#8b8368,#7d755c);height:150px;margin-top:6px}#exh{margin-top:52px;padding-top:34px;border-top:3px solid}.embed #tables{display:flex;flex-direction:column}.embed #own{order:9}.embed #own .lo{margin-top:22px}.embed #exh{display:none}.verdict .row button{border-color:currentColor}:not(.embed)>body #toown{display:none}
 </style><script>(function(){if(window.top!==window.self||navigator.webdriver)return;var u=navigator.userAgent,z="";if(/Headless/.test(u))return;try{if(localStorage.getItem("va-disable"))return;z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}if(/X11; Linux/.test(u)&&/^(Etc\/)?UTC$/.test(z))return;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)})()</script></head><body><a id="site-home" href="/same-numbers/" style="display:block;position:relative;z-index:9;padding:12px 16px;font:600 16px/1.3 system-ui,sans-serif;color:inherit;text-underline-offset:.2em">Read the article</a><script>if(top!==self)document.getElementById("site-home").remove()</script><main>
-<section id="tables"><h1>Compare two tables</h1>
-<p class="lead">This page marks the numbers that two tables share, and says whether chance could explain them. The example is invented: the second table is an edited copy of the first. Change more numbers to see when the copy is missed.</p>
+<section id="tables"><h1>Do two tables share their numbers?</h1>
+<div id="own"><p class="lead lo">Paste two tables, or open two CSV files. The page marks every number they share, and says whether chance could explain it.</p>
+<div class="two"><div><label for="ta">First table</label><textarea id="ta" spellcheck="false" placeholder="Copy the cells from Excel, a PDF or a web page and paste them here"></textarea><label class="op"><span>Open a CSV file</span><input type="file" id="fa" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></div><div><label for="tb">Second table</label><textarea id="tb" spellcheck="false" placeholder="The table to compare it with"></textarea><label class="op"><span>Open a CSV file</span><input type="file" id="fb" accept=".csv,.tsv,.txt,text/csv,text/plain"></label></div></div><div class="row"><button class="go" id="mine">Compare my tables</button><button id="back" hidden>Back to the example</button></div><p id="need" role="status"></p><p class="dim">Everything stays in your browser. Useful for checking whether a report reused last year’s figures, whether two suppliers sent the same test sheet, or whether two papers share their data.</p></div>
+<h2 id="exh">See it work on an example</h2>
+<p class="lead">The second table is an edited copy of the first, and both are invented. Change more numbers to see when the copy is missed.</p>
 <div class="row"><button class="go" id="cmp">Compare the two tables</button><button id="toown">Use your own tables</button></div>
 <div id="stage" class="demo"><div class="sheet" id="A"></div><div class="sheet" id="B"></div><svg id="wire" aria-hidden="true"></svg></div>
-<div class="verdict" id="v"><div class="cnt" id="cnt"></div><b id="vt"></b><span id="vs"></span><div class="meter" aria-hidden="true"><div><i id="bar"></i></div><s></s></div></div>
+<div class="verdict" id="v"><div class="cnt" id="cnt"></div><b id="vt"></b><span id="vs"></span><div class="row" id="take" hidden><button id="tcopy">Copy the result</button><button id="tsave">Download the shared numbers (CSV)</button></div><div class="meter" aria-hidden="true"><div><i id="bar"></i></div><s></s></div></div>
 <p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
 <div class="row"><button id="sr" aria-pressed="false">Shuffle the rows</button><button id="sc" aria-pressed="true">Shuffle the columns</button><button id="honest" aria-pressed="false">Use two unrelated tables</button></div>
 <div class="controls" id="ec" style="--n:1"><label>Numbers changed: <output id="ov">2 of 30</output><input type="range" id="edit" min="0" max="30" value="2"></label></div>
-<details id="own"><summary>Compare two tables of your own</summary><p class="dim">Copy cells from a spreadsheet or a paper and paste them here. Everything stays in your browser.</p>
-<div class="two"><label>First table<textarea id="ta" spellcheck="false"></textarea></label><label>Second table<textarea id="tb" spellcheck="false"></textarea></label></div><div class="row"><button class="go" id="mine">Compare my tables</button><button id="back" hidden>Back to the example</button></div><p id="need" role="status"></p></details>
+
 <p class="dim">The longer the bar, the less likely it is that chance made the match. Past the red line, it counts as a match. Two papers can share a table for an ordinary reason, such as the same authors or the same public data.</p></section>
 <section id="odds"><h2>How long until four numbers match by chance?</h2>
 <p class="lead">Take one row of four numbers from a table. Then draw rows at random, the way an unrelated table might have them, and count how many numbers agree from the left. Every row you draw is one millimetre of road.</p>
@@ -67,4 +70,4 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 <div class="controls" style="--n:1"><label>Surveys: <output id="o1"></output><input type="range" id="r1" min="100" max="4000" step="100" value="3000"></label><label>People in each survey: <output id="o2"></output><input type="range" id="r2" min="60" max="600" step="20" value="100"></label></div>
 <div class="row"><button class="go" id="go">Run it again</button></div></div></div>
 <p class="dim">Each question is one row of the survey's table. A row matches when the same number of people chose each answer. More people make a chance match rarer. Each line in the circle is one matching pair.</p></section>
-</main><script src="data.js"></script><script src="core.js"></script><script src="land.js"></script><script src="page.js"></script><script src="odds.js"></script></body></html>
+</main><script src="data.js"></script><script src="core.js"></script><script src="land.js"></script><script src="page.js?v=2"></script><script src="odds.js"></script></body></html>

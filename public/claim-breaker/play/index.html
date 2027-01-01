@@ -47,7 +47,7 @@ input[type=range]{width:100%;accent-color:var(--hot)}
 .chk{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
 .honest{font-size:14px;color:var(--soft)}
 .honest b{color:var(--ink)}
-dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;max-width:520px;width:calc(100% - 24px)}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:0;margin:auto;max-width:520px;width:calc(100% - 24px)}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 .in{padding:16px;display:grid;gap:10px}
 .row{display:flex;gap:8px}
@@ -56,7 +56,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 .card{animation:up .5s cubic-bezier(.2,.8,.2,1) both}@keyframes up{from{opacity:0;transform:translateY(16px)}}#ttlB,#effB{transition:color .3s}#worlds.flip{box-shadow:0 0 0 1px #ef5b5b66,0 18px 70px #ef5b5b2e}#worlds{transition:box-shadow .6s}
 .hero body{padding:0;max-width:none;height:100vh;display:grid;align-content:center;background:var(--bg)}.hero body>*:not(#worlds):not(dialog){display:none!important}.hero #worlds{margin:0;border:0;background:none;padding:18px}.hero #worlds .chk,.hero #worlds .honest,.hero #worlds .row,.hero #orline{display:none}
 .hkv{display:none}.hero .hkv{display:block;font-size:15px;color:var(--soft);margin-top:10px}.hkv b{color:var(--hot);font-size:19px}
-</style>
+@media(max-width:760px),(max-height:520px){#site-home{position:absolute!important}}</style>
 <link rel="stylesheet" href="/fx/play.css"><script src="/fx/fx.js"></script>
 <script>(function(){if(window.top!==window.self||navigator.webdriver)return;var u=navigator.userAgent,z="";if(/Headless/.test(u))return;try{if(localStorage.getItem("va-disable"))return;z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}if(/X11; Linux/.test(u)&&/^(Etc\/)?UTC$/.test(z))return;window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var s=document.createElement("script");s.defer=true;s.src="/_vercel/insights/script.js";document.head.appendChild(s)})()</script></head>
 <body>
@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  <div class="verdict" id="verdict" aria-live="polite"></div>
  <div class="bar" id="bar"><div class="axis"></div><div class="rng" id="rng"></div><div class="zero" id="zero"></div><div class="naive" id="naive"></div></div>
  <div class="kline"><span>Opt-in tied to kind</span><input id="k" type="range" min="0" max="100" value="0" aria-label="How strongly who gets it may depend on the kind of person"><span id="kv">1.0x</span></div>
- <p class="honest" id="kexp" style="margin-top:6px"></p><p class="honest" id="noise" style="margin-top:6px"></p>
+ <p class="honest" id="kexp" style="margin-top:6px"></p><p class="honest" id="noise" style="margin-top:6px"></p><p class="honest" id="ev" style="margin-top:6px"></p>
 </div>
 
 <div class="card" id="worlds" hidden>
@@ -96,8 +96,8 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  <p class="chk" id="chkB"></p>
  <div class="leg" id="leg"></div><p class="hkv" id="hkv"></p>
  <p class="honest" id="orline" style="margin-top:8px"></p>
- <p class="honest" style="margin-top:8px"><b>World B is an extreme corner, not a typical world.</b> It is the most damaging world the numbers still allow, which is why it may look odd (for example, nobody is helped). Each dot is a customer; a white ring means they got it. 100 dots stand for the whole population; the checks above use the exact shares, not the rounded dots.</p>
- <div class="row" style="margin-top:10px"><button class="small" id="copy">Copy this as text</button><button class="small" id="how">What is it assuming?</button></div>
+ <p class="honest" style="margin-top:8px"><b>World B is an extreme corner, not a typical world.</b> It is the most damaging world the numbers still allow, which is why it may look odd (for example, nobody is helped). Each dot is a person; a white ring means they got it. 100 dots stand for the whole population; the checks above use the exact shares, not the rounded dots.</p>
+ <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="small" id="copy">Copy this as text</button><button class="small" id="clink">Copy a link to this claim</button><button class="small" id="how">What is it assuming?</button></div>
 </div>
 
 <dialog id="dHow"><div class="in">
@@ -172,7 +172,8 @@ const PRE=[
  {id:'feat',name:'Feature and retention',l1:'Share who used the feature',l2:'Stayed, among users',l3:'Stayed, among others',v:[30,92,80],s:(a,b,c)=>`${a}% of customers used the feature. <b>${b}%</b> of them stayed, against <b>${c}%</b> of the rest.`,out:'staying'},
  {id:'train',name:'Training and promotion',l1:'Share who took the training',l2:'Promoted, among trained',l3:'Promoted, among others',v:[40,35,18],s:(a,b,c)=>`${a}% of staff took the training. <b>${b}%</b> of them were promoted, against <b>${c}%</b> of the rest.`,out:'promoted'},
  {id:'drug',name:'Drug and recovery',l1:'Share who took the drug',l2:'Recovered, among takers',l3:'Recovered, among others',v:[20,90,78],s:(a,b,c)=>`${a}% of patients took the drug. <b>${b}%</b> of them recovered, against <b>${c}%</b> of the rest.`,out:'recovering'},
- {id:'mail',name:'Email and purchase',l1:'Share who got the offer email',l2:'Bought, among those emailed',l3:'Bought, among others',v:[50,12,7],s:(a,b,c)=>`${a}% of customers got the offer email. <b>${b}%</b> of them bought, against <b>${c}%</b> of the rest.`,out:'buying'}
+ {id:'mail',name:'Email and purchase',l1:'Share who got the offer email',l2:'Bought, among those emailed',l3:'Bought, among others',v:[50,12,7],s:(a,b,c)=>`${a}% of customers got the offer email. <b>${b}%</b> of them bought, against <b>${c}%</b> of the rest.`,out:'buying'},
+ {id:'own',name:'Your own claim',l1:'Share who got it',l2:'Good outcome, among them',l3:'Good outcome, among the rest',v:['','',''],s:(a,b,c)=>`${a}% got it. <b>${b}%</b> of them had the good outcome, against <b>${c}%</b> of the rest.`,out:'the good outcome'}
 ];
 let cur=PRE[0],anim=null;
 const LBL={A:'Always good',S:'Helped by it',H:'Harmed by it',L:'Always bad'};
@@ -182,8 +183,11 @@ function kOf(v){return Math.pow(10,v/100*1)*1} // 0..100 -> 1x..10x
 function fmt(x,d){return (x>=0?'+':'\u2212')+Math.abs(x*100).toFixed(d==null?1:d)}
 let study='obs';
 function params(){const m1=+$('m1').value,m0=+$('m0').value;return{p:+$('n1').value/100,a:+$('n2').value/100,b:+$('n3').value/100,n1:m1>=2?m1:0,n0:m0>=2?m0:0,mono:$('mono').checked}}
+// VanderWeele and Ding, 2017: RR + sqrt(RR x (RR - 1)), with the ratio turned so that it is above 1
+function evalue(P){const a=Math.max(P.a,P.b),b=Math.min(P.a,P.b);if(!(b>0)||a===b)return null;const q=a/b;return q+Math.sqrt(q*(q-1))}
 function wilson(ph,n){const z=1.96,d=1+z*z/n,c=ph+z*z/(2*n),w=z*Math.sqrt(ph*(1-ph)/n+z*z/(4*n*n));return[Math.max(0,(c-w)/d),Math.min(1,(c+w)/d)]}
-function valid(P){return P.p>0&&P.p<1&&P.a>=0&&P.a<=1&&P.b>=0&&P.b<=1&&isFinite(P.p+P.a+P.b)}
+function filled(){return['n1','n2','n3'].every(i=>$(i).value!=='')}
+function valid(P){return filled()&&P.p>0&&P.p<1&&P.a>=0&&P.a<=1&&P.b>=0&&P.b<=1&&isFinite(P.p+P.a+P.b)}
 function tip(P,naive){ // smallest k where the benefit (sign of naive) can be erased
  const sgn=naive>=0?1:-1,edge=k=>{const r=bounds(P.p,P.a,P.b,k,P.mono);return sgn>0?r.lo:-r.hi};
  if(bounds(P.p,P.a,P.b,1,P.mono).lo===null)return NaN;if(Math.abs(naive)<1e-9)return 1;if(edge(1e4)>1e-9)return Infinity;let lo=1,hi=1e4;for(let i=0;i<60;i++){const mid=Math.sqrt(lo*hi);if(edge(mid)>0)lo=mid;else hi=mid}return hi}
@@ -213,7 +217,8 @@ function render(k){lastK=k;const P=params();if(!valid(P))return;const naive=P.a-
  $('bar').querySelectorAll('small').forEach(s=>s.remove());
  [[-AX,'\u2212'+Math.round(AX*100)],[0,'0'],[AX,'+'+Math.round(AX*100)]].forEach(([v,t])=>{const s=document.createElement('small');s.style.left=X(v);s.textContent=t;$('bar').appendChild(s)});
  const flips=naive>0?r.lo<=0:r.hi>=0;
- $('verdict').innerHTML=`You read <span style="color:var(--hot)">${fmt(naive,0)} points</span>. At ${$('kv').textContent} the true effect could be anywhere from <b>${fmt(r.lo)}</b> to <b>${fmt(r.hi)}</b> points.`+(Math.abs(naive)<1e-9?'':(flips?' <span style="color:var(--H)">The claim can be false.</span>':' <span style="color:var(--S)">The claim survives.</span>'));
+ let luck=0;if(P.n1&&P.n0){const[l1,u1]=wilson(P.a,P.n1),[l0,u0]=wilson(P.b,P.n0),a=naive-Math.sqrt((P.a-l1)**2+(u0-P.b)**2),z=naive+Math.sqrt((u1-P.a)**2+(P.b-l0)**2),q=bounds(P.p,l1,u0,k,P.mono),w=bounds(P.p,u1,l0,k,P.mono);luck=a<=0&&z>=0?1:q.lo!==null&&w.hi!==null&&(naive>0?q.lo<=0:w.hi>=0)?2:0}
+ $('verdict').innerHTML=`You read <span style="color:var(--hot)">${fmt(naive,0)} points</span>. At ${$('kv').textContent} the true effect could be anywhere from <b>${fmt(r.lo)}</b> to <b>${fmt(r.hi)}</b> points.`+(Math.abs(naive)<1e-9?'':(flips?' <span style="color:var(--H)">The claim can be false.</span>':(luck===1?` <span style="color:var(--H)">${study==='rct'?'Who got it was fair, but':'It survives choosing, but'} with groups this small luck alone could explain it.</span>`:luck===2?' <span style="color:var(--H)">It survives choosing and it survives luck, but not both together.</span>':' <span style="color:var(--S)">The claim survives.</span>')));
  if(flips!==wasFlip){wasFlip=flips;$('worlds').classList.toggle('flip',flips);if(flips)FX.buzz('snap')}{const h=document.getElementById('hkv');if(h)h.innerHTML='Hidden difference between the groups allowed: <b>'+$('kv').textContent+'</b>'}
  const tp=tip(P,naive);
  $('kexp').innerHTML=(isNaN(tp)?'':study==='rct'?'A randomised test is locked at 1.0x: who got it was decided by chance, not by kind of person. The thing to worry about now is plain luck; see below.':tp===Infinity?'Even with very large differences between kinds of people, the claim cannot be erased by selection alone.':`The claim can be erased once each kind of person's odds of getting it may be about <b>${tp<9.95?tp.toFixed(1):Math.round(tp)}x</b> higher or lower than the odds in the whole group (about ${(P.p/(1-P.p)).toFixed(2)} to 1). Is that plausible for your case? That is the question, not the ${fmt(naive,0)}.`);
@@ -227,13 +232,15 @@ function render(k){lastK=k;const P=params();if(!valid(P))return;const naive=P.a-
   $('orline').innerHTML=study==='rct'?'':`In World B the kinds of people differ from each other in their odds of getting it by up to <b>${mn>1e-12&&isFinite(mx)?(mx/mn).toFixed(1):'a large factor'}x</b>. The cap k=${k<9.95?k.toFixed(1):Math.round(k)}x allows up to ${(k*k<99.5?(k*k).toFixed(1):Math.round(k*k))}x.`}
  {let nz='';if(P.n1&&P.n0){const[l1,u1]=wilson(P.a,P.n1),[l0,u0]=wilson(P.b,P.n0),d=naive,lo=d-Math.sqrt((P.a-l1)**2+(u0-P.b)**2),hi=d+Math.sqrt((u1-P.a)**2+(P.b-l0)**2);
   const bl=bounds(P.p,l1,u0,k,P.mono),bh=bounds(P.p,u1,l0,k,P.mono);
-  nz=`Chance noise, with ${P.n1} and ${P.n0} people: even if the groups were comparable, the ${fmt(naive,0)} could be anywhere from <b>${fmt(lo)}</b> to <b>${fmt(hi)}</b> (95%). With noise and this k together the true effect could be from <b>${fmt(bl.lo)}</b> to <b>${fmt(bh.hi)}</b>.`+(lo<=0?' <span style="color:var(--H)">Luck alone already cannot rule out zero.</span>':'')}
+  nz=`Chance noise, with ${P.n1} and ${P.n0} people: even if the groups were comparable, the ${fmt(naive,0)} could be anywhere from <b>${fmt(lo)}</b> to <b>${fmt(hi)}</b> (95%). With noise and this k together the true effect could be from <b>${fmt(bl.lo)}</b> to <b>${fmt(bh.hi)}</b>.`+(lo<=0&&hi>=0?' <span style="color:var(--H)">Luck alone already cannot rule out zero.</span>':'')}
+  else if($('m1').value!==''||$('m0').value!=='')nz='Both group sizes are needed, and each has to be 2 or more. Until then these numbers are treated as exact.';
   else nz='These numbers are treated as exact. Add how many people are in each group (above) to see what chance alone can do.';
   $('noise').innerHTML=nz}
+ {const e=evalue(P);$('ev').innerHTML=study==='rct'||!e?'':`<b>E-value: ${e.toFixed(2)}.</b> The same idea as research papers report it: a hidden cause would have to be linked to both getting it and the outcome by a ratio of at least ${e.toFixed(2)} each to explain the whole difference.`}
  return{P,naive,r,tp}}
 function setPreset(p){cur=p;$('l1').textContent=p.l1;$('l2').textContent=p.l2;$('l3').textContent=p.l3;$('n1').value=p.v[0];$('n2').value=p.v[1];$('n3').value=p.v[2];
  [...$('chips').children].forEach(c=>c.setAttribute('aria-pressed',c.dataset.id===p.id));claimText();stopAnim();$('res').hidden=true;$('worlds').hidden=true;$('k').value=0}
-function claimText(){const P=params();if(!valid(P)){$('claim').textContent='Numbers need: share between 1 and 99, outcomes between 0 and 100.';return}
+function claimText(){const P=params();if(!valid(P)){$('claim').textContent=filled()?'The share has to be between 1 and 99, and the two outcomes between 0 and 100.':'Type three percentages: how many got it, how well they did, and how well everyone else did.';return}
  const a=Math.round(P.p*1000)/10,b=Math.round(P.a*1000)/10,c=Math.round(P.b*1000)/10;$('claim').innerHTML=cur.s(a,b,c)+` Naive reading: <b>${fmt(P.a-P.b,0)} points</b> from it.`}
 function stopAnim(){if(anim){cancelAnimationFrame(anim);anim=null}}
 function go(){const P=params();if(!valid(P)){claimText();return}
@@ -250,9 +257,13 @@ $('mono').onchange=()=>{stopAnim();if(!$('res').hidden)go()};
 $('k').oninput=e=>{stopAnim();render(kOf(+e.target.value))};
 $('how').onclick=()=>$('dHow').showModal();$('hx').onclick=()=>$('dHow').close();
 $('copy').onclick=async()=>{const P=params(),naive=P.a-P.b,r=bounds(P.p,P.a,P.b,study==='rct'?1:lastK,P.mono),tp=tip(P,naive);
- const t=`Claim: ${cur.name}. ${(P.p*100).toFixed(0)}% got it; outcome ${(P.a*100).toFixed(0)}% among them vs ${(P.b*100).toFixed(0)}% among the rest (naive ${fmt(naive,0)} points).\nIf each kind of person's odds of getting it can be up to ${lastK.toFixed(1)}x higher or lower than average, the true effect lies between ${fmt(r.lo)} and ${fmt(r.hi)} points.\n`+(tp===Infinity?'The claim cannot be erased by selection alone.':`The claim can be erased once that factor reaches about ${tp.toFixed(1)}x.`)+'\nAssumes: yes/no outcome, yes/no treatment, nothing else known. A counter-world means "cannot be ruled out", not "is true".';
+ const t=`Claim: ${cur.name}. ${(P.p*100).toFixed(0)}% got it; outcome ${(P.a*100).toFixed(0)}% among them vs ${(P.b*100).toFixed(0)}% among the rest (naive ${fmt(naive,0)} points).\nIf each kind of person's odds of getting it can be up to ${lastK.toFixed(1)}x higher or lower than average, the true effect lies between ${fmt(r.lo)} and ${fmt(r.hi)} points.\n`+(tp===Infinity?'The claim cannot be erased by selection alone.':`The claim can be erased once that factor reaches about ${tp.toFixed(1)}x.`)+(evalue(P)&&study!=='rct'?`\nE-value: ${evalue(P).toFixed(2)}.`:'')+'\n'+linkOf()+'\nAssumes: yes/no outcome, yes/no treatment, nothing else known. A counter-world means "cannot be ruled out", not "is true".';
  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}$('copy').textContent=ok?'Copied':'Press and hold to copy';if(!ok){const d=document.createElement('textarea');d.value=t;d.style.cssText='width:100%;height:120px;margin-top:8px;background:#000;color:#fff';$('worlds').appendChild(d);d.select()}setTimeout(()=>{$('copy').textContent='Copy this as text'},2000)};
+// the claim lives in the address, so it can be sent to someone or kept
+function linkOf(){const u=new URL('/claim-breaker/play/',location.origin);u.searchParams.set('got',$('n1').value);u.searchParams.set('a',$('n2').value);u.searchParams.set('b',$('n3').value);if($('m1').value)u.searchParams.set('n1',$('m1').value);if($('m0').value)u.searchParams.set('n0',$('m0').value);if(study==='rct')u.searchParams.set('test','1');if($('mono').checked)u.searchParams.set('noharm','1');if(cur.id!=='own')u.searchParams.set('about',cur.id);return u.href}
+$('clink').onclick=async()=>{const l=linkOf();try{history.replaceState(null,'',l)}catch(e){}let ok=false;try{await navigator.clipboard.writeText(l);ok=true}catch(e){}$('clink').textContent=ok?'Link copied':'Copy it from the address bar';setTimeout(()=>{$('clink').textContent='Copy a link to this claim'},2400)};
 setPreset(PRE[0]);
+if(!FX.hero){const q=new URLSearchParams(location.search),n=k=>{const v=q.get(k);return v!==null&&v.trim()!==''&&isFinite(+v)?+v:null},G=n('got'),a=n('a'),b=n('b');if(G!==null&&a!==null&&b!==null){setPreset(PRE.find(p=>p.id===q.get('about'))||PRE.find(p=>p.id==='own'));$('n1').value=G;$('n2').value=a;$('n3').value=b;if(n('n1'))$('m1').value=n('n1');if(n('n0'))$('m0').value=n('n0');if(n('n1')||n('n0'))$('m1').closest('details').open=true;$('mono').checked=q.get('noharm')==='1';if(q.get('test')==='1')$('study').children[1].click();claimText();go()}}
 if(FX.hero){$('worlds').hidden=false;legend();const t0=performance.now();let lk=0;setInterval(()=>{if(!FX.seen)return;const t=((performance.now()-t0)/1000)%11,e=t<1.4?0:t<5.4?(t-1.4)/4:t<8.4?1:Math.max(0,1-(t-8.4)/2),q=e*e*(3-2*e),k=Math.exp(Math.log(3.7494)*q);if(Math.abs(k-lk)<.004)return;lk=k;render(k)},50);render(1)}
 window.__cw={bounds,tip,render,go,params,get lastK(){return lastK}};
 })();
