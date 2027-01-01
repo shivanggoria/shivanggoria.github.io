@@ -346,7 +346,7 @@ function dig(){marbles=[];text('Why searches get stuck','Every spot on this land
  btn('main','Next: the answer',()=>go(3));btn('b1','Drop a marble',()=>drop());btn('b3','Deepest hole',()=>drop(.47,-.33))}
 let wait=0;function drop(u,v){if(!sheet||A.land<.6){/* pressed before the land is ready: keep the press */if(!wait)wait=setTimeout(()=>{wait=0;if(step===2)drop(u,v)},120);return}if(roll&&roll.k!==undefined)marbles.push(roll);if(marbles.length>14)marbles.shift();if(u===undefined){let n=0;do{u=Math.random()*1.7-.85;v=Math.random()*1.7-.85}while(n++<9&&Math.hypot(u-.34,v+.2)<.32)}
  roll={u,v,a:0,b:0,h:9,fall:1,t:0,path:[]};busy='roll';text('Why searches get stuck','Rolling down. The number is the real angle of the closest pair at each spot on the way.')}
-function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}Only one hole goes below the table’s old record. It glows amber.`)}
+function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}Only one hole goes below the table’s old record.${gl?' It glows amber.':''}`)}
  else{lock([18,50,18,50,45]);text('The deepest hole here','This is the new arrangement, <b>68.53°</b>, below the table’s old record. In a test, 6,830 ordinary searches all missed it. Whether a deeper hole exists elsewhere isn’t known.')}}
 
 // 4: the answer
