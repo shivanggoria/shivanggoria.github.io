@@ -1,7 +1,7 @@
 {
 const $=i=>document.getElementById(i),D=window.D,TAU=2*Math.PI,R=Math.PI/180,FT='"Rethink Sans",system-ui,sans-serif',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
-const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV)try{navigator.vibrate(p)}catch{}};
+const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate(p)}catch{}};
 const fit=c=>{const r=Math.min(2.5,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
 const pic=(u,f)=>{const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);f(g.getImageData(0,0,c.width,c.height),c)};i.src=u};
 /* ---- the scans: dots of 75 bats each, km from the cave ---- */

@@ -21,7 +21,7 @@ img,video,svg,canvas{max-width:100%;display:block}img{height:auto}
 footer{background:#071214;color:#dfe9e7;margin-top:0;padding-block:clamp(40px,6vw,80px) 40px}
 footer a{color:#dfe9e7}footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px 40px}
 footer h2{font-size:21px;margin-bottom:10px}footer ul{list-style:none;margin:0;padding:0}footer li a{text-decoration:none;display:inline-block;padding:9px 0}footer li a:hover{text-decoration:underline}
-footer .fine{margin-top:36px;padding-top:20px;border-top:1px solid #23383b;color:#a9bab8;font-size:16px;max-width:80ch}
+footer .fine{margin-top:36px;padding-top:20px;border-top:1px solid #23383b;color:#a9bab8;font-size:16px;padding-right:max(0px,calc(100% - 80ch))}
 /* buttons and forms */
 .btn{font:600 18px/1.1 var(--f);display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.22em 24px 0;border-radius:8px;border:0;background:var(--accent);color:var(--on);text-decoration:none;cursor:pointer}
 .btn:hover{filter:brightness(1.12)}.btn.line{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}

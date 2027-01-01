@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid #8fd6ff;outline-offset:2px}
 dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:620px;max-height:92%;background:#0d1d20;color:var(--ink);border-radius:20px 20px 0 0;overflow:auto;overscroll-behavior:contain}
 dialog[open]{animation:sheet .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
-dialog::backdrop{background:rgba(0,0,0,.6)}
+.dx{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;border:1px solid #3a5357;background:#14282c;color:var(--ink);font-size:25px;line-height:1;z-index:2;cursor:pointer}dialog::backdrop{background:rgba(0,0,0,.6)}
 .in{padding:22px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:13px}
 h2{font-size:21px;line-height:1.25;outline:0}
 .in p{color:var(--soft)}.in p b{color:var(--ink)}
@@ -67,7 +67,7 @@ label{display:flex;align-items:center;gap:10px;min-height:44px}label input{width
   <div class="row"><button id="main" class="b go wide"></button><button id="b1" class="b"></button><button id="b3" class="b"></button><button id="b2" class="b">About</button></div>
  </div>
 </main>
-<dialog id="dWhat" aria-labelledby="hWhat"><div class="in">
+<dialog id="dWhat" aria-labelledby="hWhat"><button class="dx" data-close aria-label="Close">×</button><div class="in">
  <h2 id="hWhat" tabindex="-1" autofocus>About this arrangement</h2>
  <p><b>The puzzle.</b> Take 24 lines through one point, in a space with six complex dimensions. Turn them so that even the closest two are as far apart as possible. No proof of the best answer is known. The same puzzle turns up in compressed sensing, digital fingerprinting and quantum measurement.</p>
  <p><b>The picture.</b> In the ring, each dot is a line and each join is a pair. The bars show the same 276 pairs. Red is too close, blue has room to spare. The loops are a 3D shadow: one complex line, drawn in three of its space’s twelve real directions, is a loop.</p>
@@ -344,9 +344,9 @@ function viewWords(){if(step===3&&!busy)text('The new arrangement',[SAY0,SAY4,SA
 // 3: the land
 function dig(){marbles=[];text('Why searches get stuck','Every spot on this land is one way to place all 24 lines, and lower is better. <b>Tap anywhere to drop a marble.</b> It can only roll down.');note('A slice through nine real arrangements. The bottoms are stretched to show the difference.');
  btn('main','Next: the answer',()=>go(3));btn('b1','Drop a marble',()=>drop());btn('b3','Deepest hole',()=>drop(.47,-.33))}
-function drop(u,v){if(!sheet||A.land<.6)return;if(roll&&roll.k!==undefined)marbles.push(roll);if(marbles.length>14)marbles.shift();if(u===undefined){let n=0;do{u=Math.random()*1.7-.85;v=Math.random()*1.7-.85}while(n++<9&&Math.hypot(u-.34,v+.2)<.32)}
+let wait=0;function drop(u,v){if(!sheet||A.land<.6){/* pressed before the land is ready: keep the press */if(!wait)wait=setTimeout(()=>{wait=0;if(step===2)drop(u,v)},120);return}if(roll&&roll.k!==undefined)marbles.push(roll);if(marbles.length>14)marbles.shift();if(u===undefined){let n=0;do{u=Math.random()*1.7-.85;v=Math.random()*1.7-.85}while(n++<9&&Math.hypot(u-.34,v+.2)<.32)}
  roll={u,v,a:0,b:0,h:9,fall:1,t:0,path:[]};busy='roll';text('Why searches get stuck','Rolling down. The number is the real angle of the closest pair at each spot on the way.')}
-function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}The blue line marks the table’s old record, and only one hole goes below it.`)}
+function landed(k){busy='';if(k){buzz([30,60,12]);const n=new Set([...marbles,roll].filter(m=>m.k).map(m=>m.k)).size;text(`Dead end at ${deg(ANG[k-1]).toFixed(2)}°`,`Every way out of this hole is uphill, so the search stops here. ${n>1?`You have found ${n} of the 8 dead ends on this land. `:''}Only one hole goes below the table’s old record. It glows amber.`)}
  else{lock([18,50,18,50,45]);text('The deepest hole here','This is the new arrangement, <b>68.53°</b>, below the table’s old record. In a test, 6,830 ordinary searches all missed it. Whether a deeper hole exists elsewhere isn’t known.')}}
 
 // 4: the answer

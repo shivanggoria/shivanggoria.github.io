@@ -68,17 +68,17 @@ footer{padding:0 max(4vw,18px) 40px;font-size:14px}
 <div><h3>Sources</h3><ul><li><a href="https://pubs.usgs.gov/publication/70236647">Matoza and others, Science, 2022</a></li><li>Barometers: NOAA Integrated Surface Database</li><li>Satellites: GOES-16 and GOES-17 (NOAA), Himawari-8 (Japan Meteorological Agency), from the NOAA open data programme</li><li>Towns: GeoNames, CC BY 4.0. Globe relief: three-globe library (<a href="licences.txt">licence</a>)</li></ul></div>
 </div></div></section></main>
 <footer><div class="in">By <a href="/about/" style="color:inherit">Shivang Goria</a>, <time datetime="2026-12-27">27 December 2026</time>. Assisted by AI.</div></footer>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>{
 const $=i=>document.getElementById(i),D=window.D,R=Math.PI/180,TAU=2*Math.PI,FT='"Bricolage Grotesque",system-ui,sans-serif',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 const fit=c=>{const r=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
-const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV)try{navigator.vibrate(p)}catch{}};
+const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate(p)}catch{}};
 const KM=111.195,V0=316,DH=V0*3.6/KM,T0=Date.UTC(2022,0,15,4,15),TG=[-20.546,-175.39];
 const vec=(la,lo)=>[Math.cos(la*R)*Math.cos(lo*R),Math.cos(la*R)*Math.sin(lo*R),Math.sin(la*R)],TV=vec(...TG),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ang=(a,b)=>Math.acos(cl(dot(a,b),-1,1))/R;
 /* ---- towns ---- */
 const TW=D.c.split(';').map(s=>{const[n_,cc,la,lo,z]=s.split('|'),n=n_.normalize('NFD').replace(/\u0304/g,'').normalize('NFC');return{n,cc,la:la/100,lo:lo/100,z:D.z[z]}}),fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f‘’'`ʻ]/g,'').toLowerCase();for(const t of TW)t.k=fold(t.n);
-const ALT={'Asia/Calcutta':'Asia/Kolkata','Asia/Katmandu':'Asia/Kathmandu','Asia/Saigon':'Asia/Ho_Chi_Minh','Asia/Rangoon':'Asia/Yangon','Europe/Kyiv':'Europe/Kiev','America/Buenos_Aires':'America/Argentina/Buenos_Aires'},NICK={bangalore:'bengaluru',allahabad:'prayagraj',prayagraj:'allahabad',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',gurgaon:'gurugram',gurugram:'gurgaon'};
+const ALT={'Asia/Calcutta':'Asia/Kolkata','Asia/Katmandu':'Asia/Kathmandu','Asia/Saigon':'Asia/Ho_Chi_Minh','Asia/Rangoon':'Asia/Yangon','Europe/Kyiv':'Europe/Kiev','America/Buenos_Aires':'America/Argentina/Buenos_Aires'},NICK={bangalore:'bengaluru',bombay:'mumbai',calcutta:'kolkata',madras:'chennai',allahabad:'prayagraj',saugor:'sagar',dhulia:'dhule',chanda:'chandrapur',belgaum:'belagavi',gurgaon:'gurugram',gulbarga:'kalaburagi',mysore:'mysuru',mangalore:'mangaluru',hubli:'hubballi',shimoga:'shivamogga',bijapur:'vijayapura',bellary:'ballari',cochin:'kochi',cuddapah:'kadapa',haora:'howrah',tellicherry:'thalassery',monghyr:'munger',ellore:'eluru',tanjore:'thanjavur',dinapore:'danapur',palghat:'palakkad',negapatam:'nagapattinam',closepet:'ramanagara',chingleput:'chengalpattu',badagara:'vadakara',luckeesarai:'lakhisarai',ajodhya:'ayodhya',tumkur:'tumakuru',bahraigh:'bahraich',hoshangabad:'narmadapuram',fyzabad:'faizabad'};
 const nodes=D.g.map((g,i)=>({v:vec(g[0],g[1]),k:g[2],q:g[3],i})),GB=Int8Array.from(atob(D.gb),c=>c.charCodeAt(0)),curve=(n,p)=>GB.subarray(n.i*146+p*73,n.i*146+p*73+73);
 let town=null,passes=[],node=null;
 const fmt=(ms,z,o)=>{try{return new Intl.DateTimeFormat('en-GB',{timeZone:z,...o}).format(ms)}catch{return new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...o}).format(ms)}},r10=ms=>Math.round(ms/6e5)*6e5,clk=(ms,z)=>fmt(r10(ms),z,{hour:'numeric',minute:'2-digit',hour12:true}).replace(/^0:/,'12:').toLowerCase(),day=(ms,z,l)=>fmt(r10(ms),z,{weekday:l?'long':'short',day:'numeric',month:l?'long':'short'});

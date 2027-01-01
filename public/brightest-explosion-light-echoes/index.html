@@ -61,7 +61,7 @@ footer{padding:0 max(4vw,18px) 40px;font-size:14.5px;background:var(--mint);colo
 <script>{
 const $=i=>document.getElementById(i),D=window.D,R=Math.PI/180,TAU=2*Math.PI,FT='"Familjen Grotesk",system-ui,sans-serif',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lerp=(a,b,k)=>a+(b-a)*k,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=x=>{x=cl(x,0,1);return x*x*(3-2*x)},bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV)try{navigator.vibrate(p)}catch{}};
+const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate(p)}catch{}};
 const fit=c=>{const r=Math.min(2.5,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
 /* ---- the X-rays: direction and arrival time give the distance of the dust ---- */
 const raw=new Uint16Array(bytes(D.p).buffer),wb=bytes(D.w),N=wb.length,ux=new Float32Array(N),uy=new Float32Array(N),st=new Float32Array(N),L=new Float32Array(N),I=new Float32Array(N),K=new Uint8Array(N);

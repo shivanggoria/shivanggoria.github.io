@@ -32,7 +32,7 @@ function build(){const n=+$('edit').value;KEEP=null;$('stage').classList.toggle(
  else if(mode==='plain'){TA=DEMO['bread-rising-at-altitude'];TB=DEMO['ice-cream-sales-and-shade'];sheet($('A'),'Bread rising at altitude',TA);sheet($('B'),'Ice cream sales and shade',TB)}
  else{TA=read($('ta').value);TB=read($('tb').value);sheet($('A'),'First table',TA);sheet($('B'),'Second table',TB)}
  last=compareTables(TA,TB);
- $('ov').textContent=n+' of 30';$('ec').hidden=mode!=='demo';$('sr').hidden=$('sc').hidden=mode!=='demo';$('honest').hidden=mode==='own';$('back').hidden=mode!=='own';$('take').hidden=true;
+ $('ov').textContent=n+' of 30';$('ec').hidden=mode!=='demo';$('sr').hidden=$('sc').hidden=mode!=='demo';$('honest').hidden=mode==='own';$('back').hidden=mode!=='own';$('take').hidden=true;$('exh').textContent=mode==='own'?'Your two tables':'See it work on an example';$('exl').hidden=$('cmp').hidden=mode==='own';
  $('sr').setAttribute('aria-pressed',rows);$('sc').setAttribute('aria-pressed',cols);$('honest').setAttribute('aria-pressed',mode==='plain')}
 const marks=el=>[...el.querySelectorAll('.n')];
 function words(r){const n=r.common.size,few=r.na<8||r.nb<8,own=mode==='own';

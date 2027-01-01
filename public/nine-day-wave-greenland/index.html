@@ -90,7 +90,7 @@ const $=i=>document.getElementById(i),D=window.D,TAU=2*Math.PI,rad=Math.PI/180,F
 const ss=x=>x<0?0:x>1?1:x*x*(3-2*x),lerp=(a,b,k)=>a+(b-a)*k;
 const fit=(c,q=2)=>{const r=Math.min(q,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);return[g,w,h]};
 const img=(s,f)=>{const i=new Image;i.onload=()=>{const go=()=>{i.ok=1;f&&f(i)};i.decode?i.decode().then(go,go):go()};i.src=s;return i};
-const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV)try{navigator.vibrate(p)}catch{}};
+const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches&&!still,vib=p=>{if(canV&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate(p)}catch{}};
 const seen={stage:1,fj:0,days:0,why:0};
 /* ---- the instruments: place, strength and timing of the pulse at each ---- */
 const F0=.010875,CV=3.78,[LA0,LO0]=D.c,ST=D.st.map(([la,lo,a,p])=>({la,lo,a,p,x:(lo-LO0)*rad*Math.cos(LA0*rad)*6371,y:(la-LA0)*rad*6371}));

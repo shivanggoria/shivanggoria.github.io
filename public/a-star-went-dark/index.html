@@ -196,7 +196,7 @@ function cmp(){const[g,w,h]=fit($('cmp')),l=44,M0=59680.442+3*582.323,x=d=>l+(d+
  const n=Date.now()/864e5+40587-M0;if(n>-28&&n<56){g.strokeStyle='#ff9d66';g.setLineDash([3,5]);g.lineWidth=1.5;g.beginPath();g.moveTo(x(n),y(106));g.lineTo(x(n),h-24);g.stroke();g.setLineDash([]);g.fillStyle='#ff9d66';g.textAlign='left';g.font='600 14px "Hanken Grotesk",system-ui,sans-serif';g.fillText('today',x(n)+7,y(104))}}
 $('bars').innerHTML=[['Earth',100],['Mars',43],['Earth, 23 June',6,1],['Jupiter',4]].map(b=>`<div${b[2]?' class="s"':''}><span>${b[0]}</span><i style="--w:${b[1]}%"></i><u>${b[1]}%</u></div>`).join('');
 /* vibration: off for anyone who asked for less motion. Phones that can't simply stay still. */
-const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches;let vibe=canV&&!still,was=null;const vib=p=>{if(vibe)try{navigator.vibrate(p)}catch{}};
+const canV='vibrate'in navigator&&matchMedia('(pointer:coarse)').matches;let vibe=canV&&!still,was=null;const vib=p=>{if(vibe&&navigator.userActivation?.hasBeenActive!==false)try{navigator.vibrate(p)}catch{}};
 /* one light tick per measured night, longer the less light got through, and a double beat on the darkest night */
 const buzz=()=>{const p=was;was=t;if(p===null||p===t||!vibe||Math.abs(t-p)>40)return;const a=Math.min(p,t),b=Math.max(p,t);if(a<LOW&&b>=LOW)return vib([12,40,28]);let d=0;for(const q of rec)if(q[0]>a&&q[0]<=b)d=Math.max(d,1-q[1]);if(d>.12)vib(Math.round(4+12*d))};
 document.querySelectorAll('.vb').forEach(b=>{b.hidden=!canV;b.setAttribute('aria-pressed',vibe);b.onclick=()=>{vibe=!vibe;document.querySelectorAll('.vb').forEach(q=>q.setAttribute('aria-pressed',vibe));navigator.vibrate(vibe?25:0)}});
