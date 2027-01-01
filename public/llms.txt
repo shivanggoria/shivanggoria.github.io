@@ -10,6 +10,8 @@
 
 ## Tools
 
+- [What did the summary leave out?](https://shivanggoria.vercel.app/summary-check/): Paste a text and a summary of it. See every number, date, amount, code and link that went missing, and any that only the summary has. Nothing is uploaded.
+- [Villages near any place in India](https://shivanggoria.vercel.app/india/villages/): Type a town or village in India and list every village within 5 to 50 km, with distance, people, district and water source. Map, route and CSV.
 - [Claim Breaker](https://shivanggoria.vercel.app/claim-breaker/): Enter the three numbers behind a claim such as "users of this feature stay longer" and see how strong selection bias would have to be to erase it or reverse it.
 - [Do two tables share their numbers?](https://shivanggoria.vercel.app/same-numbers/app/): Paste two tables or open two CSV files and see the runs of numbers they have in common, and how likely that is by chance.
 
@@ -27,7 +29,6 @@
 - [Can a weather radar see bats?](https://shivanggoria.vercel.app/can-weather-radar-see-bats/): Yes. On 26 July 2023 a weather radar in Texas watched about two million bats fly out at dusk. Start with the flat picture it drew, lift it into 3D, and move through the evening minute by minute.
 - [How do bees survive winter?](https://shivanggoria.vercel.app/how-bees-survive-winter/): Listen to one real beehive through a whole winter. Drag across 99 days and nights, hear the hum rebuilt from its sound data, and see what the bees do when it freezes.
 - [Can a plant hear itself being eaten?](https://shivanggoria.vercel.app/can-a-plant-hear-itself-being-eaten/): Feel every bite of a real caterpillar through a leaf, recorded with a laser. Then shake a leaf nobody is eating and see how the plant reacted in the lab.
-- [What do your eyes do as you fall asleep?](https://shivanggoria.vercel.app/what-eyes-do-falling-asleep/): Watch a real person’s closed eyes as they fall asleep: quick jumps, then slow rolling from side to side, then stillness. Recorded at home, played at real speed.
 - [Why can a harmful pill look like it works?](https://shivanggoria.vercel.app/does-this-pill-work/): Give a pill to 30 of 100 ill people, see who gets better, then take the pills back. An interactive explanation of selection bias and randomised trials.
 
 ## Experiments
