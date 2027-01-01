@@ -1,220 +1,307 @@
-<!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.</title>
-<meta name="description" content="A 30B coding model ran offline on my 24 GB laptop, then slowed 7x as context grew. Three measured fixes: 2x faster generation, 0.39 s resume, one bug.">
-<meta name="author" content="Shivang Goria">
-<meta name="theme-color" content="#101418"><meta name="color-scheme" content="light dark">
-<link rel="canonical" href="https://shivanggoria.github.io/local-ai-coding-agent-laptop/">
-<meta property="og:type" content="article"><meta property="og:title" content="My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.">
-<meta property="og:description" content="A 30B coding model ran offline on my 24 GB laptop, then slowed 7x as context grew. Three measured fixes: 2x faster generation, 0.39 s resume, one bug.">
-<meta property="og:url" content="https://shivanggoria.github.io/local-ai-coding-agent-laptop/"><meta property="og:image" content="https://shivanggoria.github.io/local-ai-coding-agent-laptop/figures/cover.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta property="article:published_time" content="2026-12-20">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "Article", "headline": "My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here's What Fixed It.", "description": "A 30B coding model ran offline on my 24 GB laptop, then slowed 7x as context grew. Three measured fixes: 2x faster generation, 0.39 s resume, one bug.", "image": "https://shivanggoria.github.io/local-ai-coding-agent-laptop/figures/cover.png", "datePublished": "2026-12-20", "dateModified": "2026-12-27", "author": {"@type": "Person", "name": "Shivang Goria", "url": "https://shivanggoria.github.io/about/"}, "mainEntityOfPage": "https://shivanggoria.github.io/local-ai-coding-agent-laptop/", "keywords": "local AI coding agent, llama.cpp, run LLM on laptop, Qwen3-Coder-30B-A3B, KV cache, long context, Ryzen AI 9 HX 370, offline AI"}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can a 30B model run on a laptop with 24 GB of RAM?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if it is a mixture-of-experts model. Qwen3-Coder-30B-A3B uses about 3 billion parameters per token, and a 3-bit version is about 12 GB."}}, {"@type": "Question", "name": "How fast is a local coding model on a Ryzen AI 9 HX 370 laptop?", "acceptedAnswer": {"@type": "Answer", "text": "Stock llama.cpp: 27.9 tokens per second with an empty context, 3.9 at 16,000 tokens. With the new routine: 10.35 at 16,000 tokens, and 17.25 on average on real agent tasks."}}, {"@type": "Question", "name": "Why is llama.cpp slow at long context on a CPU?", "acceptedAnswer": {"@type": "Answer", "text": "In my case, the CPU path for writing tokens re-read the shared KV cache once per query head instead of once per group, which wasted memory bandwidth."}}, {"@type": "Question", "name": "Does the faster routine change the model's answers?", "acceptedAnswer": {"@type": "Answer", "text": "No measurable change. It passes all 6,163 of llama.cpp's attention tests, and output probabilities differ no more than run-to-run noise."}}, {"@type": "Question", "name": "Do I need a GPU to run a local coding agent?", "acceptedAnswer": {"@type": "Answer", "text": "Not for this setup: everything ran on the CPU and built-in graphics."}}]}]</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet">
+<!doctype html>
+<html lang="en" class="slow"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.</title><meta name="description" content="A 30B model on a 24 GB laptop slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three measured fixes for llama.cpp on a CPU."><meta name="author" content="Shivang Goria"><link rel="canonical" href="https://shivanggoria.github.io/local-ai-coding-agent-laptop/">
+<meta name="robots" content="max-image-preview:large"><meta property="og:type" content="article"><meta property="og:title" content="My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It."><meta property="og:description" content="A 30B model on a 24 GB laptop slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three measured fixes for llama.cpp on a CPU."><meta property="og:url" content="https://shivanggoria.github.io/local-ai-coding-agent-laptop/"><meta property="og:image" content="https://shivanggoria.github.io/local-ai-coding-agent-laptop/figures/cover.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/literata.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here's What Fixed It.", "description": "A 30B model on a 24 GB laptop slowed from 27.9 to 3.9 tokens per second as its context grew to 16,000 tokens. Three measured fixes for llama.cpp on a CPU.", "datePublished": "2026-12-20", "dateModified": "2027-01-02", "author": {"@type": "Person", "name": "Shivang Goria", "url": "https://shivanggoria.vercel.app/about/"}, "image": "https://shivanggoria.github.io/local-ai-coding-agent-laptop/figures/cover.png", "mainEntityOfPage": "https://shivanggoria.github.io/local-ai-coding-agent-laptop/"}</script>
 <style>
-:root{color-scheme:light dark;--ink:#14171a;--ink2:#101418;--ink2t:#2b3036;--muted:#5b6470;--bg:#fff;--accent:#1d4f91;
---accent-l:#8fb5e8;--line:#e3e6ea;--tint:#f3f5f8;--deep:#101418;--deepline:#29303a;--hover:#e9edf3;--sans:Archivo,"Segoe UI",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif}
+@font-face{font-family:Anek;src:url(fonts/anek-latin.woff2) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@font-face{font-family:Literata;src:url(fonts/literata-italic.woff2) format('woff2');font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:JB;src:url(fonts/jetbrains-mono.woff2) format('woff2');font-weight:100 800;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1012);--ink:light-dark(#0c1719,#e6ecea);--soft:light-dark(#4b5a5c,#a5b3b2);--line:light-dark(#d5dddc,#26343a);--panel:light-dark(#f2f6f5,#121b1e);--mute:light-dark(#a9b7b8,#4f6066);
+--ui:Anek,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--read:Literata,Georgia,'Times New Roman',serif;--m:JB,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--g:max(20px,min(5vw,64px),env(safe-area-inset-left))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+.kv{--field:light-dark(#bfe6df,#0f2b2a);--a:light-dark(#00616d,#6fd6df)}
+.slow{--field:light-dark(#ffd2b8,#33190d);--a:light-dark(#a83a0a,#ff9c6b)}
+.facts{--field:light-dark(#cfdffb,#121f3d);--a:light-dark(#2450e0,#8fb0ff)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.72 var(--serif);overflow-x:clip;
--webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.col{max-width:680px;margin:0 auto;padding:0 22px}
-.wide{max-width:960px;margin:0 auto;padding:0 22px}
-p{margin:0 0 1.1em}
-a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
-h1,h2,h3,.kicker,.dek,.byline,.label,table,.method dt,.foot,.pull{font-family:var(--sans)}
-.label{font-size:.78rem;font-weight:700;color:var(--accent);margin:0 0 10px}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:32px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.68 var(--read);overflow-x:clip;font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+p,ul,ol,h1,h2,h3,figure,table,pre{margin:0}a{color:var(--a);text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px;border-radius:3px}
+#bar{position:fixed;inset:0 0 auto;height:3px;background:var(--a);transform:scaleX(0);transform-origin:0 0;z-index:9}
+/* opening */
+.open{background:var(--field)}
+.in{max-width:1120px;margin-inline:auto;padding-inline:var(--g)}
+.top{font:600 18px/1 var(--ui);min-height:64px;display:flex;align-items:center;justify-content:space-between}.top a{color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}.top a:hover{text-decoration:underline}
+.head{padding-block:clamp(20px,5vw,64px) clamp(28px,4vw,48px)}
+h1{font:700 clamp(35px,6.1vw,68px)/1.03 var(--ui);font-stretch:82%;letter-spacing:-.015em;text-wrap:balance;max-width:17em}
+.deck{font-size:clamp(19px,2vw,23px);line-height:1.48;margin-top:clamp(16px,2vw,24px);max-width:36em;text-wrap:pretty}
+.nb{white-space:nowrap}
+.by{font:500 17px/1.4 var(--ui);margin-top:20px;display:flex;flex-wrap:wrap;gap:2px 20px;color:light-dark(#2b3c3f,#c3cfcd)}
+.hero{padding-bottom:clamp(36px,5vw,72px);font-family:var(--ui)}
+/* reading column */
+.read{max-width:1120px;margin-inline:auto;padding:clamp(36px,5vw,72px) var(--g) 24px;display:grid;grid-template-columns:minmax(0,1fr)}
+.toc{display:none}
+.prose{width:100%;max-width:660px;margin-inline:auto}
+.prose>*+*{margin-top:1.25em}
+.prose>p:first-child{font-size:1.1em;line-height:1.6}
+.prose h2{font:700 clamp(28px,3.4vw,38px)/1.1 var(--ui);font-stretch:84%;letter-spacing:-.01em;margin-top:2.1em;text-wrap:balance}
+.prose h2+*{margin-top:.62em}
+.prose h3{font:600 21px/1.25 var(--ui);margin-top:1.5em}.prose h3+p{margin-top:.25em}
+.prose p{text-wrap:pretty;hanging-punctuation:first}
+strong{font-weight:650}
+.prose ul,.prose ol{padding:0;list-style:none;display:grid;gap:.8em}
+.prose li{padding-left:1.5em;position:relative}.prose ul>li::before{content:'';position:absolute;left:.15em;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--a)}
+.prose ol{counter-reset:n;gap:1.05em}.prose ol>li{counter-increment:n;padding-left:2.3em}.prose ol>li::before{content:counter(n);position:absolute;left:0;top:.02em;font:700 1.45em/1.2 var(--ui);color:var(--a)}
+#how-this-was-measured~*{font-size:17px;line-height:1.6}#how-this-was-measured~h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1}
+code{font:500 .84em/1.5 var(--m);font-variant-ligatures:none;background:var(--panel);padding:.14em .34em;border-radius:5px;overflow-wrap:anywhere}
+/* code blocks */
+.code{position:relative;margin-block:1.5em!important}
+.code pre{background:var(--panel);border-radius:12px;padding:20px 20px 22px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.code code{display:block;width:max-content;min-width:100%;background:none;padding:0;font-size:14.5px;line-height:1.65;overflow-wrap:normal}
+.code button{position:absolute;right:8px;top:-22px;font:600 15px/1 var(--ui);min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}.code button:hover{border-color:var(--a);color:var(--a)}
+/* tables */
+.tb{margin-block:1.7em!important;font:400 18px/1.35 var(--ui);overflow-x:auto}
+table{border-collapse:collapse;width:100%}th{font-weight:600;font-size:16px;text-align:left;color:var(--soft);vertical-align:bottom;padding:0 16px 10px 0}
+td{border-top:1px solid var(--line);padding:13px 16px 12px 0;vertical-align:top}td:last-child,th:last-child{padding-right:0}
+.num td+td,.num th+th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.num td:first-child{white-space:nowrap}.keep td:first-child{white-space:normal}
+td strong{color:var(--a);font-weight:700}tr:last-child td{border-bottom:1px solid var(--line)}
+.tb+p em{font:400 16px/1.4 var(--ui);color:var(--soft)}.tb+p{margin-top:-.9em!important}
+.txt td:first-child{font-weight:600;width:44%}.txt code{font-size:.86em}
+/* figures */
+.fig{margin-block:clamp(30px,5vw,48px)!important;font-family:var(--ui)}
+@media(min-width:900px){.fig.wide{margin-inline:-90px}}
+.fig h3,.hero h3{font:700 clamp(21px,2.3vw,26px)/1.15 var(--ui);font-stretch:88%;margin:0;text-wrap:balance}
+.fig .sub,.hero .sub{font-size:16.5px;line-height:1.4;color:var(--soft);margin-top:5px;max-width:60ch}.hero .sub{color:inherit;opacity:.82}
+figcaption{font:400 16.5px/1.4 var(--ui);color:var(--soft);margin-top:14px}.hero figcaption{color:inherit;opacity:.82}
+.bars{display:grid;gap:14px;margin-top:20px}.b>div{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:4px}.b b{white-space:nowrap}
+.b span{font-size:17px;line-height:1.25}.b b{font-size:22px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}.b.on b{color:var(--a)}
+.b i{display:block;height:16px;border-radius:0 5px 5px 0;background:linear-gradient(var(--mute),var(--mute)) no-repeat 0 0/100% 100%;width:var(--w);transform-origin:0 50%;transition:transform .95s cubic-bezier(.2,.75,.2,1),width .7s cubic-bezier(.3,.8,.3,1);transition-delay:var(--d,0s),0s}.b.on i{background:var(--a)}
+.hero .b i{height:22px;background:light-dark(#0c17193d,#ffffff3d)}.hero .b.on i{background:var(--a)}
+.anim:not(.go) .b i{transform:scaleX(0);transition-duration:0s}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:26px;background:light-dark(#ffffff80,#00000045);margin-top:16px}.seg button{font:600 16.5px/1 var(--ui);color:inherit;border:0;background:none;border-radius:22px;min-height:44px;padding:0 17px;cursor:pointer;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* typing lanes */
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.lane{background:light-dark(#fff,#0b1012);border-radius:14px;padding:16px 18px 18px}.lane header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:17px}.lane header b{font-size:30px;line-height:1;font-stretch:85%;font-variant-numeric:tabular-nums}.lane.on header b{color:var(--a)}.lane header small{font-size:15px;font-weight:400}
+.lane pre{height:172px;overflow:hidden;font:500 13.5px/1.6 var(--m);font-variant-ligatures:none;margin-top:12px;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre}.lane p{font-size:16px;line-height:1.3;color:var(--soft);margin-top:12px}
+.lane pre code{background:none;padding:0;font:inherit;display:block;flex:none;overflow-wrap:normal}.lane pre code::after{content:'';display:inline-block;width:.55em;height:1.1em;vertical-align:-.2em;background:var(--a);margin-left:1px}
+/* drawings */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px 36px;margin-top:18px}.pair>div>p{font-size:17px;line-height:1.35}.pair>div>p b{display:block;font-size:20px}
+svg{display:block;width:100%;height:auto;overflow:visible}svg text{font-family:var(--ui);fill:var(--ink)}
+.wire{fill:none;stroke:var(--line);stroke-width:2}.pk{fill:none;stroke:var(--mute);stroke-width:5;stroke-linecap:round;stroke-dasharray:14 600;stroke-dashoffset:15}.new .pk{stroke:var(--a)}
+.go .pk{animation:run var(--t) var(--s) cubic-bezier(.45,0,.55,1) infinite}@keyframes run{0%{stroke-dashoffset:14}30%,100%{stroke-dashoffset:-260}}
+.hd{fill:var(--bg);stroke:var(--mute);stroke-width:2}.new .hd{stroke:var(--a)}.mem{fill:var(--panel);stroke:var(--mute);stroke-width:1.5}.cell{fill:var(--mute)}.new .cell{fill:var(--a)}
+.ln{fill:none;stroke:var(--a);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset 1.7s cubic-bezier(.4,0,.2,1)}.anim:not(.go) .ln{stroke-dashoffset:1;transition:none}
+.pt{transition:opacity .4s;transition-delay:var(--d)}.anim:not(.go) .pt{opacity:0;transition:none}
+/* dots */
+.dots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 34px;margin-top:22px}.dots h4{font:600 17px/1.2 var(--ui);margin:0}.dots p{font-size:16px;line-height:1.3;opacity:.82}
+.dots div>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;max-width:330px}.dots i{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px light-dark(#0d1a2b66,#ffffff66);position:relative}.dots i.k{background:var(--a);box-shadow:none}
+.dots i:not(.k)::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--a);opacity:0;transform:translateY(46px) scale(.7);transition:transform .8s var(--d) cubic-bezier(.5,0,.9,.5),opacity .8s var(--d) ease-in}.anim:not(.go) .dots i:not(.k)::before{opacity:1;transform:none;transition:none}
+/* log */
+.log{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:18px}.log>div{background:var(--panel);border-radius:14px;padding:18px 20px}.log b{font-size:18px}.log pre{font:500 14.5px/1.75 var(--m);margin-top:8px;white-space:pre-wrap}.log span{display:block;transition:opacity .25s var(--d,0s)}.log .out span{color:var(--a)}.anim:not(.go) .log .out span{opacity:0;transition:none}
+/* calculator */
+.calc{background:var(--panel);border-radius:16px;padding:clamp(18px,3vw,28px)}.calc label{font-size:17px;line-height:1.3;display:block}.calc .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;align-items:end}
+.calc input[type=number]{width:100%;font:600 20px/1 var(--ui);min-height:48px;border:1px solid var(--mute);border-radius:10px;padding:4px 10px 0;background:var(--bg);color:var(--ink);margin-top:6px}
+.calc input[type=range]{appearance:none;width:100%;height:44px;background:none;margin:2px 0 0;cursor:pointer;touch-action:pan-y}.calc input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--v,43%),var(--mute) 0)}.calc input::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--a) var(--v,43%),var(--mute) 0)}.calc input::-webkit-slider-thumb{appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--a);border:4px solid var(--bg);box-shadow:0 1px 5px #0005}.calc input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--a);border:4px solid var(--bg);box-shadow:0 1px 5px #0005}
+.calc .bars{margin-top:22px}.calc .sub code{background:var(--bg)}
+iframe{display:block;width:100%;border:0;border-radius:16px;background:var(--panel)}
+.end{max-width:660px;margin:64px auto 0;padding:28px 0 72px;border-top:1px solid var(--line);font:400 18px/1.5 var(--ui);width:100%}.end h2{font:700 24px/1.2 var(--ui);font-stretch:86%;margin:28px 0 0}.end h2~p{margin-top:12px}
+@media(min-width:768px){body{font-size:20px}}
+@media(min-width:1180px){.read{grid-template-columns:190px minmax(0,1fr);column-gap:60px}.prose{margin:0;max-width:none}.prose>*{max-width:660px}.prose>.fig.wide{max-width:none;margin-inline:0}.end{margin-left:250px}
+.toc{display:block}.toc nav{position:sticky;top:48px;font:500 16px/1.25 var(--ui);display:grid;gap:2px}.toc a{color:var(--soft);text-decoration:none;padding:7px 0 7px 14px;border-left:2px solid var(--line)}.toc a:hover{color:var(--ink)}.toc a[aria-current]{color:var(--ink);border-color:var(--a)}}
+@media(max-width:600px){.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.code pre{padding:18px 16px 20px}.code code{font-size:13px}.stack tr{display:block;border-top:1px solid var(--line);padding:14px 0}.stack td,.stack td:first-child{display:block;border:0;padding:0;width:auto}.stack td+td{margin-top:4px;color:var(--soft)}.stack tr:last-child td{border:0}.num{font-size:17px}.num th{font-size:15px}.num th+th{white-space:normal}.num td,.num th{padding-right:8px}.seg button{padding:0 13px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{transition:none!important;animation:none!important}}
+@media print{#bar,.toc,.code button,iframe,.seg{display:none}}
+</style></head><body><div id="bar" aria-hidden="true"></div>
+<header class="open"><div class="in"><div class="top"><a href="https://shivanggoria.vercel.app/">Shivang Goria</a></div><div class="head"><h1>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here&#x27;s What Fixed It.</h1><p class="deck">A 30-billion-parameter model on a 24 GB laptop slowed from 27.9 to 3.9 tokens per second as its context grew. Three fixes, all measured.</p><p class="by"><span>Shivang Goria</span><span>Assisted by AI</span><span>20 December 2026</span><span>Updated 2 January 2027</span><span>5 minute read</span></p></div><div class="hero"><figure class="race" data-race="[[8.48, 15.08], [5.17, 13.57], [3.27, 10.35]]"><h3>Typed at the measured speed</h3><p class="sub">Choose how many tokens are already in the chat.</p><div class="seg" role="group" aria-label="Tokens already in the chat"><button type="button" aria-pressed="false">4,000</button><button type="button" aria-pressed="false">8,000</button><button type="button" aria-pressed="true">16,000</button></div><div class="lanes"><div class="lane "><header><span>Before</span><b>3.27 <small>tokens/s</small></b></header><pre aria-hidden="true"><code>def load_rules(folder):
+    &quot;&quot;&quot;Read every rule file once and keep the newest.&quot;&quot;&quot;
+    rules = {}
+    for path in sorted(folder.glob(&quot;*.toml&quot;)):
+        data = read_toml(path)
+        for name, value in data.items():
+            old = rules.get(name)
+            if old is None or value.date &gt; old.date:
+                rules[name] = value
+    return rules
 
-/* progress line */
-.progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:9}
-.progress span{display:block;height:100%;width:0;background:var(--accent-l)}
 
-/* opening band */
-.hero{background:var(--ink2);color:#f2f4f7;padding:56px 0 0}
-.kicker{font-size:.85rem;font-weight:700;color:var(--accent-l);margin:0 0 18px}
-h1{font-size:clamp(2.05rem,5.2vw,3.35rem);line-height:1.04;font-weight:800;font-stretch:106%;letter-spacing:-.02em;
-margin:0 0 20px;max-width:18ch;color:#fff}
-.dek{font-size:clamp(1.08rem,2.2vw,1.3rem);line-height:1.45;color:#b8c0cb;margin:0 0 22px;max-width:38ch}
-.byline{font-size:.88rem;color:#8d97a5;margin:0 0 36px}
-.byline a{color:#c9d6e6}
-.cover{display:block;width:100%;height:auto;margin:0 auto;border-top:1px solid #252b33}
+def apply(order, rules):
+    limit = rules[&quot;max_batch&quot;].value
+    if order.size &gt; limit:
+        return split(order, limit)
+    for rule in rules.values():
+        order = rule.check(order)
+    return [order]
 
-/* short answer */
-.answer{padding:56px 0 8px}
-.lede{font-size:1.18rem;line-height:1.62;margin:0}
 
-/* key results */
-.band{padding:72px 0}
-.results-band{padding:56px 0 64px;background:var(--tint);margin-top:48px}
-.results tbody tr:hover{background:var(--hover)}
-.results-band h2{margin-top:0}
-table.results{width:100%;border-collapse:collapse;font-size:.95rem;border-top:2px solid var(--ink)}
-.results th,.results td{text-align:left;padding:14px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-.results th{font-size:.8rem;color:var(--muted);font-weight:600}
-.results td:not(:first-child),.results th:not(:first-child){white-space:nowrap}
-.results td:last-child{color:var(--accent);font-weight:700}
-.results tbody tr:hover{background:var(--tint)}
+def test_split_keeps_every_item():
+    order = make_order(size=150)
+    parts = apply(order, load_rules(SAMPLE))
+    assert sum(p.size for p in parts) == 150
+</code></pre><p>A 200-token answer takes 61 seconds</p></div><div class="lane on"><header><span>With the first fix</span><b>10.35 <small>tokens/s</small></b></header><pre aria-hidden="true"><code>def load_rules(folder):
+    &quot;&quot;&quot;Read every rule file once and keep the newest.&quot;&quot;&quot;
+    rules = {}
+    for path in sorted(folder.glob(&quot;*.toml&quot;)):
+        data = read_toml(path)
+        for name, value in data.items():
+            old = rules.get(name)
+            if old is None or value.date &gt; old.date:
+                rules[name] = value
+    return rules
 
-/* intro + contents */
-.intro{padding:8px 0 24px}
-.intro .col>p:first-child{font-size:1.24rem;line-height:1.6}
-.toc{margin:48px 0 0;padding:28px 0 0;border-top:1px solid var(--line)}
-.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}
-.toc li{margin:0;border-bottom:1px solid var(--line)}
-.toc a{display:block;padding:12px 0;font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--ink);
-text-decoration:none}
-.toc a:hover{color:var(--accent)}
 
-/* chapters */
-.chapter{padding:88px 0 24px;border-top:1px solid var(--line);margin-top:56px}
-.intro+.chapter{margin-top:40px}
-h2{font-size:clamp(1.6rem,3.4vw,2.15rem);line-height:1.15;font-weight:800;letter-spacing:-.012em;margin:0 0 26px}
-.pull{font-size:clamp(1.3rem,2.8vw,1.6rem);line-height:1.32;font-weight:700;letter-spacing:-.008em;
-margin:40px 0;color:var(--ink)}
-.pull strong{font-weight:inherit}
-figure.frame{margin:44px calc(50% - min(48vw,450px));background:var(--tint);padding:clamp(10px,3vw,36px)}
-figure.frame img{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
-.chapter ul,.notes ul{padding-left:1.1em}
-li{margin:0 0 .6em}
+def apply(order, rules):
+    limit = rules[&quot;max_batch&quot;].value
+    if order.size &gt; limit:
+        return split(order, limit)
+    for rule in rules.values():
+        order = rule.check(order)
+    return [order]
 
-/* takeaways */
-.dark{background:var(--deep);color:#e9edf2;margin-top:88px}
-.dark h2{color:#fff}
-.dark ol{list-style:none;counter-reset:k;margin:0;padding:0}
-.dark li{counter-increment:k;position:relative;padding:20px 0 20px 56px;border-top:1px solid var(--deepline);margin:0}
-.dark li::before{content:counter(k);position:absolute;left:0;top:16px;font:800 1.7rem/1 var(--sans);
-color:var(--accent-l)}
-.dark strong{color:#fff}
 
-/* method, faq, notes */
-.tint{background:var(--tint)}
-.method{margin:0}
-.howto summary{cursor:pointer;list-style:none}
-.howto summary::-webkit-details-marker{display:none}
-.howto summary h2{display:inline}
-.howto summary h2::after{content:" +";color:var(--accent);font-weight:500}
-.howto[open] summary h2::after{content:" 2"}
-figcaption{font-family:var(--sans);font-size:.85rem;color:var(--muted);text-align:center;margin-top:12px}
-.results-band .lede{max-width:34em;margin:0 0 44px}
-.made{font-family:var(--sans);font-size:.85rem;line-height:1.55;color:#aab4c1;margin:-24px 0 36px;max-width:40em}
-.method div{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:4px 24px;padding:16px 0;
-border-top:1px solid var(--line)}
-.method dt{font-size:.88rem;font-weight:700;padding-top:3px}
-.method dd{margin:0}
-.plain{border-top:1px solid var(--line)}
-.qa{border-top:1px solid var(--line)}
-.qa:last-child{border-bottom:1px solid var(--line)}
-.qa summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;
-padding:20px 0;min-height:44px}
-.qa summary::-webkit-details-marker{display:none}
-.qa summary::after{content:"+";font:400 1.6rem/1 var(--sans);color:var(--accent);flex:none;transition:transform .2s}
-.qa[open] summary::after{transform:rotate(45deg)}
-.qa summary:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.qa h3{font-size:1.1rem;line-height:1.35;margin:0}
-.qa p{margin:0 0 22px;color:var(--ink2t)}
-.notes{margin-top:0}
+def test_split_keeps_every_item():
+    order = make_order(size=150)
+    parts = apply(order, load_rules(SAMPLE))
+    assert sum(p.size for p in parts) == 150
+</code></pre><p>A 200-token answer takes 19 seconds</p></div></div><template>def load_rules(folder):
+    &quot;&quot;&quot;Read every rule file once and keep the newest.&quot;&quot;&quot;
+    rules = {}
+    for path in sorted(folder.glob(&quot;*.toml&quot;)):
+        data = read_toml(path)
+        for name, value in data.items():
+            old = rules.get(name)
+            if old is None or value.date &gt; old.date:
+                rules[name] = value
+    return rules
 
-/* footer */
-.foot{padding:48px 0 72px;font-size:.9rem;color:var(--muted);border-top:1px solid var(--line)}
-.foot p{margin:0 0 6px}
 
-@media (max-width:600px){
-body{font-size:18px}
-.hero{padding-top:40px}
-.band{padding:56px 0}
-.chapter{padding:64px 0 16px;margin-top:40px}
-.results thead{display:none}
-table.results,.results tbody{display:block}
-.results tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7.2em;gap:2px 12px;padding:16px 0;
-border-bottom:1px solid var(--line)}
-.results td{border:0;padding:0;font-size:.9rem}
-.results td:first-child{grid-column:1/-1;font-weight:600;margin-bottom:6px;white-space:normal}
-.results td:nth-child(2)::before{content:"Before";display:block;font-size:.72rem;color:var(--muted)}
-.results td:nth-child(3)::before{content:"After";display:block;font-size:.72rem;color:var(--muted)}
-.results td:last-child{align-self:end;font-size:1.05rem;text-align:right}
-.results tbody tr:hover{background:none}
-.method div{grid-template-columns:minmax(0,1fr)}
-figure.frame{margin:36px -22px}
-.dark li{padding-left:44px}
-}
-@media (prefers-color-scheme:dark){
-:root{--ink:#e7eaee;--ink2t:#c9cfd6;--muted:#9aa3ae;--bg:#0d1114;--accent:#8fb5e8;--line:#262d35;--tint:#151a1f;
---deep:#161c22;--deepline:#2c343d;--hover:#1b2128}
-figure.frame img{border-radius:2px}
-.results th{color:var(--muted)}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.qa summary::after{transition:none}}
-</style></head>
-<body><article>
-<div class="progress" aria-hidden="true"><span id="bar"></span></div>
-<header class="hero"><div class="wide">
-<p class="kicker">Local AI on an everyday laptop</p>
-<h1>My Offline AI Coding Agent Got 7× Slower the Longer It Worked. Here's What Fixed It.</h1>
-<p class="dek">A 30B model on a 24 GB laptop with no separate graphics card. Three fixes, every number measured.</p>
-<p class="byline">By <a class="author" href="https://shivanggoria.github.io/about/">Shivang Goria</a> · December 2026 · 7 min read</p>
-<p class="made">AI coding agents did much of the engineering here, under my direction. I checked every number against the measurement logs.</p>
-<img class="cover" src="figures/cover.png" alt="Cover: the slowdown most benchmarks miss. A 30B coding agent, offline, on a 24 GB thin-and-light. Line chart: stock speed falls with context; the new routine stays about 3.2× higher at 16,000 tokens." width="1600" height="900">
-</div></header>
+def apply(order, rules):
+    limit = rules[&quot;max_batch&quot;].value
+    if order.size &gt; limit:
+        return split(order, limit)
+    for rule in rules.values():
+        order = rule.check(order)
+    return [order]
 
-<section class="band results-band" id="key-results"><div class="wide">
-<p class="label">Short answer</p>
-<p class="lede">On an everyday laptop (AMD Ryzen AI 9 HX 370, 24 GB RAM, no separate graphics card), a local coding agent running Qwen3-Coder-30B-A3B in llama.cpp slowed from 27.9 to 3.9 tokens per second (tok/s) as its context grew to 16,000 tokens. Three fixes recovered most of it: a CPU attention routine that reads shared memory once, saving the processed prompt to disk, and one harness bug fix.</p>
-<h2>Key results</h2>
-<table class="results"><thead><tr><th>What I measured</th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody><tr><td>Generation speed at 16,000 tokens of context</td><td>3.27 tok/s</td><td>10.35 tok/s</td><td>3.2× faster</td></tr><tr><td>Generation speed on real agent tasks</td><td>8.40 tok/s</td><td>17.25 tok/s</td><td>2.05× faster</td></tr><tr><td>Total time, 8 agent runs</td><td>4,732 s</td><td>2,557 s</td><td>46% less</td></tr><tr><td>Resuming an 18,000-token session</td><td>141–194 s</td><td>0.39 s</td><td>over 350× faster</td></tr><tr><td>Same 24-step workload vs official llama.cpp</td><td>543 s</td><td>328 s</td><td>1.66× faster</td></tr><tr><td>30-run agent benchmark, harness bug fixed</td><td>3,979 s</td><td>2,719 s</td><td>32% less</td></tr></tbody></table>
-</div></section>
-<section class="intro"><div class="col">
-<p>I wanted an AI coding assistant that runs entirely on my laptop, with no code leaving the machine.</p>
-<p>Not a 128 GB workstation: a 14-inch thin-and-light with 24 GB of memory, the kind a lot of people own.</p>
-<p>The model is <strong>Qwen3-Coder-30B-A3B</strong>. It is a <em>mixture-of-experts</em> model: 30 billion parameters, but only about 3 billion work on each token, so it runs on a laptop. I used a 3-bit version (each weight squeezed into about 3 bits), about 12 GB on disk.</p>
+
+def test_split_keeps_every_item():
+    order = make_order(size=150)
+    parts = apply(order, load_rules(SAMPLE))
+    assert sum(p.size for p in parts) == 150
+</template><figcaption>The same program with the new routine off and on. A token is drawn as four characters, and the code is only an example.</figcaption></figure></div></div></header>
+<main class="read"><aside class="toc"><nav aria-label="On this page"><a href="#why-it-slows-down">Why it slows down</a><a href="#eight-trips-to-memory-for-every-token">Eight trips to memory for every token</a><a href="#fix-1-read-it-once">Fix 1: read it once</a><a href="#fix-2-save-the-prompt-it-has-already-read">Fix 2: save the prompt it has already read</a><a href="#fix-3-the-bug-that-hid-finished-work">Fix 3: the bug that hid finished work</a><a href="#against-the-other-engines">Against the other engines</a><a href="#try-it-on-your-own-laptop">Try it on your own laptop</a><a href="#common-questions">Common questions</a><a href="#how-this-was-measured">How this was measured</a></nav></aside><article class="prose">
+<p>I wanted an AI coding assistant that runs entirely on my laptop, with no code leaving the machine. Mine is a 14-inch thin-and-light with 24 GB of memory and no separate graphics card, the kind a lot of people own.</p>
 <p>It worked on the first day. Then I saw that the further it got into a task, the slower it typed.</p>
-<nav class="toc" aria-label="Contents"><p class="label">In this article</p><ol><li><a href="#why-does-a-local-coding-agent-get-slower-as-it-works">Why does a local coding agent get slower as it works?</a></li><li><a href="#eight-trips-to-memory-for-every-token">Eight trips to memory for every token</a></li><li><a href="#how-do-you-make-llama-cpp-faster-at-long-context-on-a-cpu">How do you make llama.cpp faster at long context on a CPU?</a></li><li><a href="#the-speedup-on-real-coding-tasks">The speedup on real coding tasks</a></li><li><a href="#how-do-you-resume-a-long-ai-session-instantly">How do you resume a long AI session instantly?</a></li><li><a href="#four-engines-one-workload">Four engines, one workload</a></li><li><a href="#the-bug-that-hid-finished-work">The bug that hid finished work</a></li><li><a href="#what-should-you-do-if-you-run-an-llm-on-a-laptop">What should you do if you run an LLM on a laptop?</a></li><li><a href="#how-this-was-measured">How this was measured</a></li><li><a href="#faq">Frequently asked questions</a></li><li><a href="#honest-notes">Honest notes</a></li></ol></nav>
-</div></section>
-<section class="chapter" id="why-does-a-local-coding-agent-get-slower-as-it-works"><div class="col"><p class="label">The problem</p><h2>Why does a local coding agent get slower as it works?</h2><p>An agent reads files, runs commands and keeps it all in its working memory, the <em>context</em>: 5,000 to 30,000 tokens on real tasks.</p>
-<figure class="frame"><img src="figures/fig1_context_wall.png" alt="Line chart: stock llama.cpp on the laptop CPU generates 27.9 tokens per second with an empty conversation, 15.6 at 4,000 tokens, 10.6 at 8,000 and 3.9 at 16,000" loading="lazy"><figcaption>Generation speed falls as the conversation grows.</figcaption></figure>
-<p class="pull">On this laptop, stock llama.cpp generated 27.9 tokens per second with an empty context and 3.9 at 16,000 tokens: 7× slower.</p>
-<p>Most published speed numbers are measured with an empty context, at the left edge of that chart. A coding agent spends most of its time on the right.</p></div></section>
-<section class="chapter" id="eight-trips-to-memory-for-every-token"><div class="col"><p class="label">The cause</p><h2>Eight trips to memory for every token</h2><p>For every token it writes, the model looks back over its whole context. That's <em>attention</em>, and the stored context is the <em>KV cache</em>.</p>
-<p>The model has 32 attention heads, which I'll call readers. It uses <em>grouped-query attention</em>: readers work in groups of eight, and each group shares one copy of the stored memory. But llama.cpp's CPU path for writing tokens didn't use the sharing. <strong>Each reader fetched the same memory separately: eight trips to slow RAM, every token.</strong></p>
-<figure class="frame"><img src="figures/fig2_why_diagram.png" alt="Diagram: before, eight readers each fetch the stored conversation from slow main memory, 8 trips per token; after, it is read once into fast cache and shared with all eight, 1 trip per token" loading="lazy"><figcaption>Before: eight fetches per token. After: one.</figcaption></figure>
-<p>On a laptop, memory bandwidth sets the speed limit, and this code spent it eight times over. That is why the line falls.</p></div></section>
-<section class="chapter" id="how-do-you-make-llama-cpp-faster-at-long-context-on-a-cpu"><div class="col"><p class="label">The fix</p><h2>How do you make llama.cpp faster at long context on a CPU?</h2><p>Fetch each piece of memory once, and let all eight readers use it while it's still in the processor's fast cache. I built a CPU attention routine that does exactly that.</p>
-<p>The idea isn't new: ik_llama.cpp (a speed-focused fork of llama.cpp), vLLM's CPU backend and at least one llama.cpp fork already group readers this way, and a pull request bringing it to mainstream llama.cpp for 16-bit (F16) caches (<a href="https://github.com/ggml-org/llama.cpp/pull/35128">#35128</a>, by another contributor) is in review. My part was measuring the effect on agent work on a laptop, including the 8-bit cache that pull request doesn't cover.</p>
-<figure class="frame"><img src="figures/fig3_kernel_speedup.png" alt="Grouped bar chart: tokens per second, stock vs the new routine. At 4,000 tokens 8.48 vs 15.08 (1.8×); at 8,000, 5.17 vs 13.57 (2.6×); at 16,000, 3.27 vs 10.35 (3.2×)" loading="lazy"><figcaption>Same program, routine off vs on.</figcaption></figure>
-<p class="pull">The gain grows with context: 1.8× at 4,000 tokens and 3.2× at 16,000.</p>
-<p>Speed only counts if the answers stay the same:</p>
-<ul><li><strong>All 6,163 of llama.cpp's attention tests pass.</strong> Breaking the routine on purpose failed 315, so the tests can catch a problem.</li><li><strong>The output matches.</strong> Over an 8,192-token text, token probabilities differed no more than the model's own run-to-run noise.</li></ul></div></section>
-<section class="chapter" id="the-speedup-on-real-coding-tasks"><div class="col"><p class="label">Real work</p><h2>The speedup on real coding tasks</h2><p>I ran the actual agent on real tasks, alternating old and new:</p>
-<figure class="frame"><img src="figures/fig4_agent_tasks.png" alt="Two bar charts on real coding-agent tasks: generation speed 8.4 vs 17.25 tokens per second (2.05× faster); total time for 8 agent runs 4,732 s vs 2,557 s (46% less waiting)" loading="lazy"><figcaption>Eight runs per arm, alternating old and new.</figcaption></figure>
-<p class="pull">Generation was 2.05× faster, and total time fell by 46%.</p>
-<p>Tasks passed: 3 of 8 new, 4 of 8 old, too few runs to mean anything.</p></div></section>
-<section class="chapter" id="how-do-you-resume-a-long-ai-session-instantly"><div class="col"><p class="label">Resuming</p><h2>How do you resume a long AI session instantly?</h2><p>Before writing anything, a model must read the whole conversation. Re-reading 18,000 tokens took two to three minutes on every restart, and produced the same stored memory each time. So I saved it to disk, like a game save.</p>
-<figure class="frame"><img src="figures/fig5_cache_restore.png" alt="Bar chart: resuming an 18,000-token conversation by re-reading it takes 141–194 seconds; loading the saved memory from disk takes 0.39 seconds, over 350× faster" loading="lazy"><figcaption>Re-reading vs loading the saved state.</figcaption></figure>
-<p class="pull">Resume time fell from 141–194 seconds to 0.39 seconds.</p>
-<p>The file is 1.42 GB. I then put everything that never changes at the start of the prompt, byte for byte, so the saved state can be reused.</p>
-<p><strong>Next:</strong> once the agent was fast enough to work for longer, it ran out of context. <a href="https://shivanggoria.vercel.app/context-compaction-local-ai-agent/">I measured what context compaction saves and what it loses</a>.</p></div></section>
-<section class="chapter" id="four-engines-one-workload"><div class="col"><p class="label">Side by side</p><h2>Four engines, one workload</h2><p>I replayed one recorded 24-step agent session on four engines:</p>
-<figure class="frame"><img src="figures/fig6_engines.png" alt="Horizontal bar chart: the same recorded agent workload on four engines. Official llama.cpp release 543 s; ik_llama.cpp 352 s; mine, CPU only 395 s; mine, CPU plus built-in GPU, tuned 328 s" loading="lazy"><figcaption>One replay per engine. Lower is better.</figcaption></figure>
-<p>My final setup has the built-in graphics chip read new input and the CPU write. <strong>It's 1.66× faster than the official llama.cpp release.</strong> Against ik_llama.cpp the margin is 1.07× in one replay: a tie.</p></div></section>
-<section class="chapter" id="the-bug-that-hid-finished-work"><div class="col"><p class="label">The harness</p><h2>The bug that hid finished work</h2><p>To test the agent itself, I built a 15-task benchmark with automatic pass/fail checks. The agent kept solving a task, then carrying on until it hit its 20-step limit.</p>
-<p>The cause: before accepting "I'm done", my harness runs the tests, and <strong>it was looking for them in the wrong folder.</strong> It found none, so it rejected every "done".</p>
-<p><strong>Fixing it cut total time by 32%</strong> (95% confidence interval: 16–49%), but at first it cost two passes: a new "finish once tests pass" instruction made the agent stop early on a question that had no tests. Showing that instruction only after tests actually pass fixed it. In a re-run, that question passed on both seeds, and 27 of 30 runs passed, against 26 before either fix. I haven't re-timed the final version on the same day yet.</p>
-<figure class="frame"><img src="figures/fig7_finish_bug.png" alt="Two bar charts: runs stuck until the 20-step limit fell from 12 of 30 to 6; total time for 30 runs fell from 3,979 s to 2,719 s" loading="lazy"><figcaption>30 paired runs: 15 tasks, two seeds each.</figcaption></figure></div></section>
-<section class="band dark" id="what-should-you-do-if-you-run-an-llm-on-a-laptop"><div class="col"><h2>What should you do if you run an LLM on a laptop?</h2><p class="pull">Measure your agent where it actually works: deep into a long context.</p>
-<ol><li><strong>Treat memory bandwidth as your budget.</strong> Wasted memory trips are usually what's slow.</li><li><strong>Save long prompts' processed state to disk.</strong> Minutes become under a second.</li><li><strong>Keep the fixed part of your prompt byte-identical</strong> so that saved state can be reused.</li><li><strong>Check what your harness tells the model</strong> before blaming the model.</li></ol></div></section>
-<section class="band tint" id="how-this-was-measured"><div class="col"><details class="howto"><summary><h2>How this was measured</h2></summary><dl class="method"><div><dt>Hardware</dt><dd>Asus Vivobook S14, AMD Ryzen AI 9 HX 370, Radeon 890M, 24 GB LPDDR5x, on AC power.</dd></div><div><dt>Model and engine</dt><dd>Qwen3-Coder-30B-A3B (UD-IQ3_XXS, 12 GB), llama.cpp build b13267 with my patch, toggled by a switch.</dd></div><div><dt>Speed tests</dt><dd>The same program with the routine on or off, 2 repetitions per point.</dd></div><div><dt>Agent tests</dt><dd>4 tasks × 2 runs per arm, in alternating order. Resume: 3 repetitions. Engine replay: 1 replay per engine.</dd></div><div><dt>Benchmark</dt><dd>15 tasks × 2 seeds, paired, with a bootstrap 95% confidence interval.</dd></div><div><dt>Raw data</dt><dd>every number here, as CSV files, is on <a href="https://huggingface.co/datasets/shivanggoria/local-ai-coding-agent-laptop-benchmarks">Hugging Face</a>.</dd></div></dl></details></div></section>
-<section class="band plain" id="faq"><div class="col"><h2>Frequently asked questions</h2><div class="faq"><details class="qa"><summary><h3>Can a 30B model run on a laptop with 24 GB of RAM?</h3></summary><p>Yes, if it is a mixture-of-experts model. Qwen3-Coder-30B-A3B uses about 3 billion parameters per token, and a 3-bit version is about 12 GB.</p></details><details class="qa"><summary><h3>How fast is a local coding model on a Ryzen AI 9 HX 370 laptop?</h3></summary><p>Stock llama.cpp: 27.9 tokens per second with an empty context, 3.9 at 16,000 tokens. With the new routine: 10.35 at 16,000 tokens, and 17.25 on average on real agent tasks.</p></details><details class="qa"><summary><h3>Why is llama.cpp slow at long context on a CPU?</h3></summary><p>In my case, the CPU path for writing tokens re-read the shared KV cache once per query head instead of once per group, which wasted memory bandwidth.</p></details><details class="qa"><summary><h3>Does the faster routine change the model's answers?</h3></summary><p>No measurable change. It passes all 6,163 of llama.cpp's attention tests, and output probabilities differ no more than run-to-run noise.</p></details><details class="qa"><summary><h3>Do I need a GPU to run a local coding agent?</h3></summary><p>Not for this setup: everything ran on the CPU and built-in graphics.</p></details></div></div></section>
-<section class="band tint notes" id="honest-notes"><div class="col"><h2>Honest notes</h2><ul><li><strong>What's not new:</strong> grouped attention and prompt caching are both known. My part was the laptop build, 8-bit caches included, and measuring it on real agent work.</li><li><strong>Small samples, one machine.</strong> Where a result could be noise, I've said so. Your hardware will differ.</li><li><strong>How this was made:</strong> AI agents did most of the engineering and research; I set the direction and questioned the results. Every number comes from a logged measurement, not a model's summary.</li></ul></div></section>
-<footer class="foot"><div class="col">
-<p>Written by <a href="https://shivanggoria.github.io/about/">Shivang Goria</a>. Measured on one laptop in December 2026.</p>
-<p><a href="https://shivanggoria.vercel.app/context-compaction-local-ai-agent/">Part 2: context compaction on a local AI agent, 72 runs measured</a></p>
-<p><a href="https://shivanggoria.github.io/">More experiments</a></p>
-</div></footer>
-</article>
-<script>{const b=document.getElementById('bar');const f=()=>{const h=document.documentElement;
-const p=h.scrollTop/((h.scrollHeight-h.clientHeight)||1);b.style.width=(Math.min(1,Math.max(0,p))*100)+'%'};
-addEventListener('scroll',f,{passive:true});f()}</script>
-</body></html>
+<p>Three fixes brought most of the speed back: reading shared memory once, saving the processed prompt to disk, and correcting one bug in my own agent.</p>
+<div class="tb num keep"><table>
+<thead>
+<tr>
+<th>What I measured</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Writing speed on real tasks, tokens per second</td>
+<td>8.40</td>
+<td><strong>17.25</strong></td>
+</tr>
+<tr>
+<td>Total time, 8 agent runs</td>
+<td>4,732 s</td>
+<td><strong>2,557 s</strong></td>
+</tr>
+<tr>
+<td>Resuming an 18,000-token session</td>
+<td>141–194 s</td>
+<td><strong>0.39 s</strong></td>
+</tr>
+<tr>
+<td>30-run benchmark, agent bug fixed</td>
+<td>3,979 s</td>
+<td><strong>2,719 s</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-it-slows-down">Why it slows down</h2>
+<p>An agent reads files, runs commands and keeps it all in its working memory, the <em>context</em>. On real tasks that is 5,000 to 30,000 tokens, which are words or pieces of words.</p>
+<figure class="fig  "><h3>The fuller the context, the slower the typing</h3><p class="sub">Tokens per second in official llama.cpp, by tokens of context</p><svg viewBox="0 0 410 262" style="margin-top:18px" role="img" aria-label="Line chart. 27.9 tokens per second with an empty context, 15.6 at 4,000 tokens, 10.6 at 8,000 and 3.9 at 16,000"><line x1="44" x2="402" y1="232" y2="232" stroke="var(--line)"/><text x="36" y="237" font-size="16" text-anchor="end" style="fill:var(--soft)">0</text><line x1="44" x2="402" y1="165" y2="165" stroke="var(--line)"/><text x="36" y="170" font-size="16" text-anchor="end" style="fill:var(--soft)">10</text><line x1="44" x2="402" y1="99" y2="99" stroke="var(--line)"/><text x="36" y="104" font-size="16" text-anchor="end" style="fill:var(--soft)">20</text><line x1="44" x2="402" y1="32" y2="32" stroke="var(--line)"/><text x="36" y="37" font-size="16" text-anchor="end" style="fill:var(--soft)">30</text><text x="44" y="254" font-size="16" text-anchor="start" style="fill:var(--soft)">Empty</text><text x="132" y="254" font-size="16" text-anchor="middle" style="fill:var(--soft)">4,000</text><text x="219" y="254" font-size="16" text-anchor="middle" style="fill:var(--soft)">8,000</text><text x="394" y="254" font-size="16" text-anchor="end" style="fill:var(--soft)">16,000</text><path class="ln" pathLength="1" d="M44.0 46.0L131.5 128.0L219.0 161.3L394.0 206.0"/><g class="pt" style="--d:0.15s"><circle cx="44.0" cy="46.0" r="6" fill="var(--a)" stroke="var(--bg)" stroke-width="2.5"/><text x="54.0" y="48.0" font-size="18" font-weight="700" text-anchor="start">27.9</text></g><g class="pt" style="--d:0.60s"><circle cx="131.5" cy="128.0" r="6" fill="var(--a)" stroke="var(--bg)" stroke-width="2.5"/><text x="141.5" y="116.0" font-size="18" font-weight="700" text-anchor="start">15.6</text></g><g class="pt" style="--d:1.05s"><circle cx="219.0" cy="161.3" r="6" fill="var(--a)" stroke="var(--bg)" stroke-width="2.5"/><text x="229.0" y="149.3" font-size="18" font-weight="700" text-anchor="start">10.6</text></g><g class="pt" style="--d:1.50s"><circle cx="394.0" cy="206.0" r="6" fill="var(--a)" stroke="var(--bg)" stroke-width="2.5"/><text x="394.0" y="194.0" font-size="18" font-weight="700" text-anchor="end">3.9</text></g></svg></figure>
+<p>Most published speeds are measured with an empty context, at the left edge of that chart. A coding agent spends most of its time on the right.</p>
+<h2 id="eight-trips-to-memory-for-every-token">Eight trips to memory for every token</h2>
+<p>For every token it writes, the model looks back over its whole context. That step is called <em>attention</em>, and the stored context is the <em>KV cache</em>.</p>
+<p>My model, Qwen3-Coder-30B-A3B, has 32 attention heads. They work in groups of eight, and each group shares one copy of the stored context. But llama.cpp's processor code for writing tokens didn't use the sharing. <strong>Each head fetched the same memory separately: eight trips to slow memory, for every token.</strong></p>
+<figure class="fig  wide"><h3>One group of eight heads, one shared copy</h3><div class="pair"><div><p><b>Before</b>Each head fetches the copy for itself.</p><svg class="old" viewBox="0 0 320 252" role="img" aria-label="eight separate lines run from the cache to eight heads"><path class="wire" d="M78 123C170 123 190 34.5 284.0 34.5"/><path class="wire" d="M78 123C170 123 190 59.5 284.0 59.5"/><path class="wire" d="M78 123C170 123 190 84.5 284.0 84.5"/><path class="wire" d="M78 123C170 123 190 109.5 284.0 109.5"/><path class="wire" d="M78 123C170 123 190 134.5 284.0 134.5"/><path class="wire" d="M78 123C170 123 190 159.5 284.0 159.5"/><path class="wire" d="M78 123C170 123 190 184.5 284.0 184.5"/><path class="wire" d="M78 123C170 123 190 209.5 284.0 209.5"/><path class="pk" style="--t:5.40s;--s:0.00s" d="M78 123C170 123 190 34.5 284.0 34.5"/><path class="pk" style="--t:5.40s;--s:0.55s" d="M78 123C170 123 190 59.5 284.0 59.5"/><path class="pk" style="--t:5.40s;--s:1.10s" d="M78 123C170 123 190 84.5 284.0 84.5"/><path class="pk" style="--t:5.40s;--s:1.65s" d="M78 123C170 123 190 109.5 284.0 109.5"/><path class="pk" style="--t:5.40s;--s:2.20s" d="M78 123C170 123 190 134.5 284.0 134.5"/><path class="pk" style="--t:5.40s;--s:2.75s" d="M78 123C170 123 190 159.5 284.0 159.5"/><path class="pk" style="--t:5.40s;--s:3.30s" d="M78 123C170 123 190 184.5 284.0 184.5"/><path class="pk" style="--t:5.40s;--s:3.85s" d="M78 123C170 123 190 209.5 284.0 209.5"/><rect class="mem" x="2" y="62" width="74" height="122" rx="9"/><rect class="cell" x="13" y="74" width="14" height="12" rx="3"/><rect class="cell" x="32" y="74" width="14" height="12" rx="3"/><rect class="cell" x="51" y="74" width="14" height="12" rx="3"/><rect class="cell" x="13" y="94" width="14" height="12" rx="3"/><rect class="cell" x="32" y="94" width="14" height="12" rx="3"/><rect class="cell" x="51" y="94" width="14" height="12" rx="3"/><rect class="cell" x="13" y="114" width="14" height="12" rx="3"/><rect class="cell" x="32" y="114" width="14" height="12" rx="3"/><rect class="cell" x="51" y="114" width="14" height="12" rx="3"/><rect class="cell" x="13" y="134" width="14" height="12" rx="3"/><rect class="cell" x="32" y="134" width="14" height="12" rx="3"/><rect class="cell" x="51" y="134" width="14" height="12" rx="3"/><rect class="cell" x="13" y="154" width="14" height="12" rx="3"/><rect class="cell" x="32" y="154" width="14" height="12" rx="3"/><rect class="cell" x="51" y="154" width="14" height="12" rx="3"/><text x="39" y="206" font-size="17" text-anchor="middle">Cache</text><circle class="hd" cx="296" cy="34.5" r="10.0"/><circle class="hd" cx="296" cy="59.5" r="10.0"/><circle class="hd" cx="296" cy="84.5" r="10.0"/><circle class="hd" cx="296" cy="109.5" r="10.0"/><circle class="hd" cx="296" cy="134.5" r="10.0"/><circle class="hd" cx="296" cy="159.5" r="10.0"/><circle class="hd" cx="296" cy="184.5" r="10.0"/><circle class="hd" cx="296" cy="209.5" r="10.0"/><text x="296" y="246" font-size="17" text-anchor="middle">Heads</text></svg></div><div><p><b>After</b>It is read once, then shared.</p><svg class="new" viewBox="0 0 320 252" role="img" aria-label="one line runs from the cache to a single read, which feeds all eight heads"><path class="wire" d="M78 123H158"/><path class="wire" d="M182 123C220 123 225 34.5 284.0 34.5"/><path class="wire" d="M182 123C220 123 225 59.5 284.0 59.5"/><path class="wire" d="M182 123C220 123 225 84.5 284.0 84.5"/><path class="wire" d="M182 123C220 123 225 109.5 284.0 109.5"/><path class="wire" d="M182 123C220 123 225 134.5 284.0 134.5"/><path class="wire" d="M182 123C220 123 225 159.5 284.0 159.5"/><path class="wire" d="M182 123C220 123 225 184.5 284.0 184.5"/><path class="wire" d="M182 123C220 123 225 209.5 284.0 209.5"/><path class="pk" style="--t:5.40s;--s:0s" d="M78 123H158"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 34.5 284.0 34.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 59.5 284.0 59.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 84.5 284.0 84.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 109.5 284.0 109.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 134.5 284.0 134.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 159.5 284.0 159.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 184.5 284.0 184.5"/><path class="pk" style="--t:5.40s;--s:.45s" d="M182 123C220 123 225 209.5 284.0 209.5"/><circle class="hd" cx="170" cy="123" r="13"/><text x="170" y="160" font-size="17" text-anchor="middle">Once</text><rect class="mem" x="2" y="62" width="74" height="122" rx="9"/><rect class="cell" x="13" y="74" width="14" height="12" rx="3"/><rect class="cell" x="32" y="74" width="14" height="12" rx="3"/><rect class="cell" x="51" y="74" width="14" height="12" rx="3"/><rect class="cell" x="13" y="94" width="14" height="12" rx="3"/><rect class="cell" x="32" y="94" width="14" height="12" rx="3"/><rect class="cell" x="51" y="94" width="14" height="12" rx="3"/><rect class="cell" x="13" y="114" width="14" height="12" rx="3"/><rect class="cell" x="32" y="114" width="14" height="12" rx="3"/><rect class="cell" x="51" y="114" width="14" height="12" rx="3"/><rect class="cell" x="13" y="134" width="14" height="12" rx="3"/><rect class="cell" x="32" y="134" width="14" height="12" rx="3"/><rect class="cell" x="51" y="134" width="14" height="12" rx="3"/><rect class="cell" x="13" y="154" width="14" height="12" rx="3"/><rect class="cell" x="32" y="154" width="14" height="12" rx="3"/><rect class="cell" x="51" y="154" width="14" height="12" rx="3"/><text x="39" y="206" font-size="17" text-anchor="middle">Cache</text><circle class="hd" cx="296" cy="34.5" r="10.0"/><circle class="hd" cx="296" cy="59.5" r="10.0"/><circle class="hd" cx="296" cy="84.5" r="10.0"/><circle class="hd" cx="296" cy="109.5" r="10.0"/><circle class="hd" cx="296" cy="134.5" r="10.0"/><circle class="hd" cx="296" cy="159.5" r="10.0"/><circle class="hd" cx="296" cy="184.5" r="10.0"/><circle class="hd" cx="296" cy="209.5" r="10.0"/><text x="296" y="246" font-size="17" text-anchor="middle">Heads</text></svg></div></div></figure>
+<p>On a laptop, memory speed sets the limit, and this code spent it eight times over.</p>
+<h2 id="fix-1-read-it-once">Fix 1: read it once</h2>
+<p>I built an attention routine that fetches each piece of memory once and lets all eight heads use it while it's still in the processor's fast cache.</p>
+<figure class="fig  "><h3>The longer the context, the bigger the gain</h3><p class="sub">Tokens per second at 16,000 tokens of context. At 4,000 tokens the gain is 1.8 times, at 8,000 it is 2.6.</p><div class="bars"><div class="b" style="--d:0.00s"><div><span>Routine off</span><b>3.27</b></div><i style="--w:31.59%"></i></div><div class="b on" style="--d:0.12s"><div><span>Routine on</span><b>10.35</b></div><i style="--w:100.00%"></i></div></div></figure>
+<p>The idea isn't new. ik_llama.cpp, a speed-focused fork, and vLLM already group heads this way, and <a href="https://github.com/ggml-org/llama.cpp/pull/35128">a pull request by another contributor</a> would bring it to llama.cpp for <span class="nb">16-bit</span> caches. My part was measuring it on agent work on a laptop, and the <span class="nb">8-bit</span> cache that pull request doesn't cover. That version is on <a href="https://github.com/shivanggoria/llama.cpp/tree/q8_0-grouped-decode">a public branch</a>.</p>
+<p>Speed only counts if the answers stay the same. All 6,163 of llama.cpp's attention tests pass, and breaking the routine on purpose failed 315, so the tests can catch a problem. Over an 8,192-token text, token probabilities differed no more than the model's own run-to-run noise.</p>
+<p>On real coding tasks, old and new taking turns, writing was 2.05 times as fast and total time fell by 46%. It passed 3 of 8 tasks with the new routine and 4 of 8 with the old, too few runs to mean anything.</p>
+<h2 id="fix-2-save-the-prompt-it-has-already-read">Fix 2: save the prompt it has already read</h2>
+<p>Before writing anything, a model must read the whole conversation. Re-reading 18,000 tokens took two to three minutes on every restart, and produced the same stored memory each time. So I saved it to disk, like a game save.</p>
+<figure class="fig  "><h3>Time before it can answer, 18,000-token session</h3><div class="bars"><div class="b" style="--d:0.00s"><div><span>Read it all again, slowest run</span><b>194 s</b></div><i style="--w:100.00%"></i></div><div class="b on" style="--d:0.12s"><div><span>Load the saved state</span><b>0.39 s</b></div><i style="--w:0.20%"></i></div></div><figcaption>Re-reading took 141 to 194 seconds over three repeats.</figcaption></figure>
+<p>The file is 1.42 GB. I also put everything that never changes at the start of the prompt, byte for byte, so the saved state can be used again.</p>
+<h2 id="fix-3-the-bug-that-hid-finished-work">Fix 3: the bug that hid finished work</h2>
+<p>My agent kept solving a task and then carrying on until it hit its 20-step limit. Before accepting "I'm done", it runs the tests, and <strong>it was looking for them in the wrong folder.</strong> It found none, so it rejected every "done".</p>
+<p>Fixing that cut total time by 32% (95% confidence interval: 16 to 49%). At first it also cost two passes, because a new "finish once tests pass" instruction made the agent stop early on a question that had no tests. Showing that instruction only after tests pass fixed it: 27 of 30 runs passed, against 26 before either fix. I haven't timed that final version again on the same day yet.</p>
+<h2 id="against-the-other-engines">Against the other engines</h2>
+<p>I replayed one recorded 24-step session on four engines.</p>
+<figure class="fig  "><h3>Time for the same 24 steps</h3><p class="sub">Seconds, one replay per engine. Shorter is better.</p><div class="bars"><div class="b" style="--d:0.00s"><div><span>Official llama.cpp</span><b>543 s</b></div><i style="--w:100.00%"></i></div><div class="b" style="--d:0.12s"><div><span>Mine, processor only</span><b>395 s</b></div><i style="--w:72.74%"></i></div><div class="b" style="--d:0.24s"><div><span>ik_llama.cpp</span><b>352 s</b></div><i style="--w:64.83%"></i></div><div class="b on" style="--d:0.36s"><div><span>Mine, processor and built-in graphics</span><b>328 s</b></div><i style="--w:60.41%"></i></div></div></figure>
+<p>My final setup has the built-in graphics chip read new text and the processor write. It's 1.66 times as fast as official llama.cpp. Against ik_llama.cpp the gap is 7% in a single replay, which I'd call a tie.</p>
+<h2 id="try-it-on-your-own-laptop">Try it on your own laptop</h2>
+<p><strong>Measure deep into a chat.</strong> <code class="nb">-d</code> fills the context before the timing starts. If the last line is far slower than the first, the rest is worth your time.</p>
+<div class="code"><pre tabindex="0"><code>llama-bench -m your-model.gguf \
+  -p 0 -n 32 -r 3 -d 0,4096,8192,16384</code></pre></div>
+<p><strong>Check your cache setting.</strong> On a processor, an <span class="nb">8-bit</span> KV cache can make long chats slower in standard llama.cpp. <a href="https://shivanggoria.vercel.app/8-bit-kv-cache-cpu/">I measured when it does, and a patch that turns it round</a>.</p>
+<p><strong>Save a long prompt once.</strong> llama-server can write its processed state to disk and load it again. The folder has to exist, and the model file and settings must be the same when you restore.</p>
+<div class="code"><pre tabindex="0"><code>llama-server -m your-model.gguf --slot-save-path ./saved/
+
+# after the long prompt has been read once
+curl -X POST &quot;http://localhost:8080/slots/0?action=save&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;project.bin&quot;}'
+
+# after a restart
+curl -X POST &quot;http://localhost:8080/slots/0?action=restore&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{&quot;filename&quot;: &quot;project.bin&quot;}'</code></pre></div>
+<p><strong>Keep the start of the prompt the same.</strong> A timestamp or session ID near the top makes the saved state useless. Put such things at the end.</p>
+<p><strong>Check what your agent tells the model</strong> before you blame the model.</p>
+<h2 id="common-questions">Common questions</h2>
+<h3 id="can-a-30b-model-run-on-a-laptop-with-24-gb-of-memory">Can a 30B model run on a laptop with 24 GB of memory?</h3>
+<p>Yes, if it is a mixture-of-experts model. Qwen3-Coder-30B-A3B uses about 3 billion of its 30 billion parameters for each token, and a <span class="nb">3-bit</span> version is about 12 GB.</p>
+<h3 id="do-i-need-a-graphics-card">Do I need a graphics card?</h3>
+<p>Not for this. Everything ran on the processor and its built-in graphics.</p>
+<h2 id="how-this-was-measured">How this was measured</h2>
+<ul>
+<li><strong>Laptop:</strong> Asus Vivobook S14, AMD Ryzen AI 9 HX 370, Radeon 890M, 24 GB LPDDR5x, plugged in.</li>
+<li><strong>Model and engine:</strong> Qwen3-Coder-30B-A3B (UD-IQ3_XXS, 12 GB), llama.cpp build b13267 with my patch, turned on and off by a switch.</li>
+<li><strong>Speed tests:</strong> the same program with the routine on or off, 2 repeats per point.</li>
+<li><strong>Agent tests:</strong> 4 tasks, 2 runs each way, taking turns. Resume: 3 repeats. Engines: 1 replay each.</li>
+<li><strong>Benchmark:</strong> 15 tasks, 2 seeds each, paired, with a bootstrap 95% confidence interval.</li>
+</ul>
+<p>These are small samples on one machine, and your hardware will differ. Every number comes from a logged measurement, not a model's summary.</p>
+</article></main>
+<footer class="in"><div class="end"><p>Written by <a href="https://shivanggoria.vercel.app/about/">Shivang Goria</a>. Assisted by AI.</p><h2>More on local AI</h2><p><a href="https://shivanggoria.vercel.app/8-bit-kv-cache-cpu/">On a laptop CPU, an 8-bit KV cache made llama.cpp 37% slower</a></p><p><a href="https://shivanggoria.vercel.app/context-compaction-local-ai-agent/">Summaries Stopped My Laptop&#x27;s AI Agent Crashing, but They Lost 85% of the Facts</a></p></div></footer>
+<script>
+{
+const $$=(s,r=document)=>[...r.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
+// the preview page passes its light or dark choice down
+try{const up=parent!==window&&parent.document.documentElement,f=()=>{up.dataset.theme?root.dataset.theme=up.dataset.theme:delete root.dataset.theme};if(up){f();new MutationObserver(f).observe(up,{attributes:true,attributeFilter:['data-theme']})}}catch{}
+// reading progress
+const bar=document.getElementById('bar'),prog=()=>{const h=root.scrollHeight-innerHeight;bar.style.transform=`scaleX(${h>0?Math.min(1,scrollY/h):0})`};addEventListener('scroll',prog,{passive:true});addEventListener('resize',prog);prog();
+// figures play when they come into view, and again after they have left it
+const play=new IntersectionObserver(E=>E.forEach(e=>{const f=e.target;if(e.intersectionRatio>=.3||e.intersectionRect.height>innerHeight*.45){if(!f.classList.contains('go')){f.classList.add('go');f.start?.()}}else if(!e.isIntersecting){f.classList.remove('go');f.stop?.()}}),{threshold:[0,.1,.2,.3,.45]});
+// contents list
+const links=$$('.toc a');if(links.length){const hs=links.map(a=>document.getElementById(a.hash.slice(1))),mark=()=>{let k=-1;hs.forEach((h,i)=>{if(h.getBoundingClientRect().top<innerHeight*.35)k=i});links.forEach((a,i)=>i===k?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};addEventListener('scroll',mark,{passive:true});mark()}
+// copy buttons
+$$('.code').forEach(c=>{const b=document.createElement('button');b.type='button';b.textContent='Copy';b.onclick=async()=>{try{await navigator.clipboard.writeText(c.querySelector('code').textContent);b.textContent='Copied'}catch{const r=document.createRange();r.selectNodeContents(c.querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='Selected'}setTimeout(()=>b.textContent='Copy',1600)};c.append(b)});
+// switches: data-set holds one list of values per button
+$$('[data-sets]').forEach(f=>{const S=JSON.parse(f.dataset.sets),max=Math.max(...S.flat()),B=$$('.seg button',f),R=$$('.b',f);B.forEach((b,i)=>b.onclick=()=>{B.forEach(x=>x.setAttribute('aria-pressed',x===b));R.forEach((r,j)=>{r.querySelector('b').textContent=S[i][j].toFixed(2);r.querySelector('i').style.setProperty('--w',S[i][j]/max*100+'%')})})});
+// two lanes that type at the measured speeds
+$$('.race').forEach(f=>{const V=JSON.parse(f.dataset.race),T=f.querySelector('template').content.textContent,L=$$('.lane',f),B=$$('.seg button',f);let at=B.findIndex(b=>b.getAttribute('aria-pressed')==='true'),raf=0;
+ const say=()=>L.forEach((l,i)=>{l.querySelector('header b').firstChild.data=V[at][i].toFixed(2)+' ';l.querySelector('p').textContent=`A 200-token answer takes ${Math.round(200/V[at][i])} seconds`});
+ f.stop=()=>cancelAnimationFrame(raf);
+ f.start=()=>{f.stop();const C=L.map(l=>l.querySelector('code'));if(calm){C.forEach(c=>c.textContent=T);return}const t0=performance.now();(function go(t){let more=0;C.forEach((c,i)=>{const n=Math.min(T.length,Math.floor(Math.max(0,t-t0)/1000*V[at][i])*4);if(c.textContent.length!==n)c.textContent=T.slice(0,n);if(n<T.length)more=1});if(more)raf=requestAnimationFrame(go)})(t0)};
+ B.forEach((b,i)=>b.onclick=()=>{at=i;B.forEach(x=>x.setAttribute('aria-pressed',x===b));say();f.start()});say()});
+// cache size for any model
+$$('.calc').forEach(f=>{const g=i=>f.querySelector('#'+i),draw=()=>{const n=Math.round(2**(+g('ct').value)),b=Math.max(0,+g('cl').value*+g('ch').value*+g('cd').value*4*n)/2**30,q=b*34/64;g('cto').textContent=n.toLocaleString('en');g('ct').style.setProperty('--v',(g('ct').value-11)/(17-11)*100+'%');g('ct').setAttribute('aria-valuetext',n.toLocaleString('en')+' tokens');[[0,b],[1,q]].forEach(([i,v])=>{const r=$$('.b',f)[i];r.querySelector('b').textContent=v.toFixed(2)+' GB'});$$('.b i',f).forEach((x,i)=>x.style.setProperty('--w',(i?53.125:100)+'%'));g('cs').textContent=(b-q).toFixed(2)};f.addEventListener('input',draw);draw()});
+if(!calm)$$('.fig,.hero figure').forEach(f=>{f.classList.add('anim');play.observe(f)});else $$('.race').forEach(f=>f.start());
+addEventListener('message',e=>{if(e.data?.type==='embed-height')$$('iframe').forEach(i=>{if(i.contentWindow===e.source&&e.data.height>100&&e.data.height<4000)i.style.height=e.data.height+'px'})});
+}
+</script></body></html>
