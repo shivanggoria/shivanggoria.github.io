@@ -1,0 +1,85 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What would you keep in the note?</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Anek;src:url(../fonts/anek-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--ink:light-dark(#0c1719,#e6ecea);--soft:light-dark(#3d4f68,#a9b9d2);--line:light-dark(#b5cae9,#2c3c5c);--acc:light-dark(#2450e0,#8fb0ff);--paper:light-dark(#ffffff,#0c1424)}
+*{box-sizing:border-box;margin:0}body{background:light-dark(#eaf1fd,#111b31);color:var(--ink);font:17px/1.45 Anek,system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px clamp(16px,4vw,34px) 26px;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+h1{font-size:clamp(20px,3.6vw,27px);line-height:1.2;letter-spacing:-.015em}h2{font-size:19px;line-height:1.3;letter-spacing:-.01em}.s{color:var(--soft);margin-top:6px;max-width:62ch}
+main{display:grid;gap:0 28px;margin-top:10px}#side{position:relative}
+#st{height:214px;perspective:900px;position:relative}
+#w{position:absolute;left:50%;top:66%;width:128px;height:92px;margin:-46px 0 0 -64px;transform-style:preserve-3d;transform:rotateX(62deg) rotateZ(-36deg)}
+#w>*{position:absolute;inset:0;border-radius:5px}
+.plate{background:light-dark(#c9daf7,#22335a);box-shadow:0 0 0 1.5px light-dark(#92abd0,#56709d),14px 22px 30px #0d1a2b2e;inset:-12px!important;border-radius:9px!important}
+.ring{border:2px dashed var(--acc);inset:-9px!important;border-radius:8px!important;transform:translateZ(120px);transition:background .3s}.ring.hot{background:#2450e02e}
+.sh{background:var(--paper);box-shadow:inset 0 0 0 1px light-dark(#aebfdb,#3b4f78),inset 9px 9px 0 -6px light-dark(#dbe6f8,#1a2744);will-change:transform}
+.sh.f1{background:light-dark(#eef4ff,#17223d)}.sh.f2{background:light-dark(#e3ecfd,#1b2847)}.sh.f3{background:light-dark(#d6e3fb,#203052)}
+.slip{background:var(--acc)}
+.cap{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.cap b{color:var(--ink)}
+.t72{position:absolute;right:0;top:0;font-size:13px;line-height:1.25;color:light-dark(#1c3fb8,#a5c0ff);max-width:104px;text-align:right}
+#card{background:var(--paper);border-radius:14px;box-shadow:0 1px 0 #fff inset,0 10px 26px #0d1a2b1c;padding:14px 0 12px;margin-top:12px;transform-origin:50% 0;min-height:326px}
+.fh{display:flex;justify-content:space-between;gap:10px;padding:0 16px 8px;font-size:14px;color:var(--soft)}.fh b{font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.gr{height:22px;margin:0 16px 0 52px;background:repeating-linear-gradient(#0000 0 6px,light-dark(#d3dff2,#26365a) 6px 11px);-webkit-mask:linear-gradient(90deg,#000 60%,#0000);mask:linear-gradient(90deg,#000 60%,#0000);opacity:.8}
+.ln{display:grid;grid-template-columns:24px 1fr 22px;gap:12px;width:100%;min-height:46px;align-items:center;border:0;background:none;text-align:left;padding:7px 14px 7px 16px;font:500 14.5px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);cursor:pointer;transition:background .15s;overflow-wrap:anywhere}
+.ln i{font-style:normal;color:light-dark(#566b8c,#9db0d0);font-size:12.5px;text-align:right}.ln u{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px light-dark(#92abd0,#56709d);display:grid;place-items:center;transition:.18s}.ln u svg{width:12px;stroke:light-dark(#fff,#0b1020);fill:none;stroke-width:2.6;opacity:0}
+.ln:hover{background:light-dark(#e8f0fe,#1b2948)}.ln[aria-pressed=true]{background:light-dark(#dbe6ff,#23376a)}.ln[aria-pressed=true] u{background:var(--acc);box-shadow:none;transform:scale(1.08)}.ln[aria-pressed=true] svg{opacity:1}
+.note{margin-top:12px}.nh{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.nh b{color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:light-dark(#b4c9ec,#2f436e);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;min-width:0;background:var(--acc);width:0;transition:width .35s}
+.go{min-height:50px;width:100%;margin-top:14px;border:0;border-radius:12px;background:var(--acc);color:light-dark(#fff,#0b1020);font:600 16px/1.2 Anek,system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px 18px;cursor:pointer;transition:transform .12s,background .15s}.go:active{transform:scale(.98)}.go.q{background:#0000;color:light-dark(#1c3fb8,#a5c0ff);box-shadow:inset 0 0 0 1.5px light-dark(#7f9fe0,#4d6bb0)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}.ln:focus-visible{outline-offset:-3px}
+#card.end{padding:16px;min-height:0}#card.end .go{margin-top:12px}#card.mid{display:grid;place-content:center;text-align:center;padding:24px;background:none;box-shadow:none}#card.mid p{color:var(--soft);margin-top:4px}#res{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 34px}#res .go,#res .fn.w{grid-column:1/-1}.b{display:grid;grid-template-columns:1fr auto;gap:0 12px;list-style:none;padding:0;margin-top:10px}.b li{display:contents}.b span,.b em{padding:9px 0;border-top:1px solid light-dark(#d3dff2,#26365a);font-style:normal}.b span{color:var(--soft);font-size:15px}.b em{font:600 14.5px/1.5 ui-monospace,Menlo,Consolas,monospace;text-align:right}.b .no{color:light-dark(#8a5200,#f0b25a);font-family:inherit}.b .re{color:light-dark(#1c3fb8,#a5c0ff)}
+.cmp{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}.g{display:grid;grid-template-columns:repeat(6,1fr);gap:7px 0;max-width:236px;margin:12px 0 2px;justify-items:center}.g i{width:17px;height:17px;border-radius:50%;box-shadow:inset 0 0 0 1.5px light-dark(#7f97bc,#647fae)}.g i.k{background:var(--acc);box-shadow:none}
+.gr2{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin-top:12px;font-size:14.5px;color:var(--soft)}.gr2 .g{margin:0}
+.sc{position:relative;height:26px;border-radius:5px;background:light-dark(#c9daf7,#22335a);margin:12px 0 6px}.sc i{position:absolute;inset:0 auto 0 0;width:6.5%;background:var(--acc);border-radius:5px 0 0 5px}
+.sl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}.sl b{color:light-dark(#1c3fb8,#a5c0ff)}.fn{font-size:14px;color:var(--soft);margin-top:14px}
+@media(max-width:345px){.ln{font-size:13px;gap:9px;padding-left:10px;padding-right:12px;grid-template-columns:20px 1fr 22px}.gr{margin-left:39px}}
+@media(min-width:680px){main{grid-template-columns:minmax(210px,.8fr) 1.2fr}#st{height:360px}#w{top:66%;width:168px;height:120px;margin:-60px 0 0 -84px}.ring{transform:translateZ(168px)}#card{margin-top:0}}
+</style><script>try{const u=parent!==window&&parent.document.documentElement,r=document.documentElement,f=()=>{u.dataset.theme?r.dataset.theme=u.dataset.theme:delete r.dataset.theme};if(u){f();new MutationObserver(f).observe(u,{attributes:true,attributeFilter:['data-theme']})}}catch{}</script></head><body>
+<h1>What would you keep in the note?</h1>
+<p class="s" id="in">Four files, and you'll need six values from them at the end. Tap the lines you want in your note. Once the window reaches 72%, the files are gone.</p>
+<main><div id="side"><div id="st" aria-hidden="true"><div id="w"><div class="plate"></div><div class="ring" id="ring"></div></div><p class="t72" id="t72">72%: write the summary</p><p class="cap" id="cap"></p></div>
+<div class="note"><div class="nh"><span>Your note</span><span id="nt"></span></div><div class="bar"><i id="nb"></i></div></div></div>
+<div><div id="card"></div><button class="go" id="go"></button></div><div id="res"></div></main>
+<p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+<script>
+// The six values and the model's results are from the test. Files and wording are written for this page.
+// Each line: number, text, tokens (Qwen tokenizer), and what the checker needs, if anything.
+const FILES=/*FILES*/[{"n":"limits.toml","l":[{"n":18,"s":"owner = \"platform team\"","t":6},{"n":19,"s":"requests_per_minute = 420","t":8,"q":"Requests a minute","v":"420"},{"n":20,"s":"reviewed = \"March\"","t":6},{"n":21,"s":"burst_multiplier = 1.75","t":8,"q":"Burst multiplier","v":"1.75"},{"n":22,"s":"alerts = \"weekday mornings\"","t":6}]},{"n":"regions.toml","l":[{"n":41,"s":"old_name = \"eu-test\"","t":7},{"n":42,"s":"default_region = \"sandbox-eu\"","t":8,"q":"Region","v":"sandbox-eu"},{"n":43,"s":"currency = \"EUR\"","t":5},{"n":44,"s":"dashboard = \"blue\"","t":5},{"n":45,"s":"backup_copies = 3","t":6}]},{"n":"tiers.md","l":[{"n":63,"s":"Free plan: email help only","t":6},{"n":64,"s":"Largest batch: 64 items","t":8,"q":"Largest batch","v":"64"},{"n":65,"s":"Paid plan: replies in one day","t":7},{"n":66,"s":"Over the limit: soft-throttle","t":7,"q":"Over the limit","v":"soft-throttle"},{"n":67,"s":"Prices change in April","t":4}]},{"n":"jobs.toml","l":[{"n":87,"s":"log_level = \"info\"","t":6},{"n":88,"s":"retries = 2","t":5},{"n":89,"s":"schedule = \"BATCH_NIGHTLY\"","t":9,"q":"Schedule","v":"BATCH_NIGHTLY"},{"n":90,"s":"contact = \"ops desk\"","t":6},{"n":91,"s":"archive_after_days = 90","t":7}]}];
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,card=$('card'),go=$('go'),w=$('w'),big=()=>innerWidth>=680;
+const sw=document.createElement('label');sw.style.cssText='position:absolute;opacity:0;pointer-events:none';sw.setAttribute('aria-hidden','true');sw.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(sw);
+const buzz=p=>{try{navigator.vibrate?navigator.vibrate(p):sw.click()}catch{}};
+const PER=6;let at,kept,sheets,redo,busy;
+const zstep=()=>(big()?168:120)/(PER*4);
+const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
+function drop(f,n=PER){for(let i=0;i<n;i++){const e=document.createElement('div');e.className='sh f'+f%4;const z=(sheets.length+.6)*zstep(),r=(Math.sin(sheets.length*7.3)*2.2).toFixed(2);e.z=z;e.style.transform=`translateZ(${z}px) rotateZ(${r}deg)`;w.insertBefore(e,$('ring'));sheets.push(e);
+ if(!calm)e.animate([{transform:`translateZ(${z+190}px) translateX(${60-i*4}px) rotateZ(${+r+16}deg)`,opacity:0},{opacity:1,offset:.35},{transform:`translateZ(${z-2}px) rotateZ(${r}deg)`,offset:.82},{transform:`translateZ(${z}px) rotateZ(${r}deg)`}],{duration:460,delay:i*55,easing:'cubic-bezier(.3,.1,.3,1)',fill:'backwards'})}}
+function clear(){sheets.forEach((e,i)=>{if(calm)return e.remove();const a=(i*2.4)%6.28;e.animate([{transform:e.style.transform,opacity:1},{transform:`translateZ(${e.z+30}px) translate(${Math.cos(a)*150}px,${Math.sin(a)*150}px) rotateX(${40-i*3}deg) rotateZ(${i*21}deg)`,opacity:0}],{duration:760,delay:(sheets.length-i)*18,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'}).onfinish=()=>e.remove()});sheets=[]}
+const tok=()=>FILES.flatMap(f=>f.l).filter(l=>kept.has(l)).reduce((s,l)=>s+l.t+1,0);
+function meter(){const t=tok();$('nt').innerHTML=`<b>${t}</b> of 400 tokens`;$('nb').style.width=t/4+'%'}
+const pct=()=>Math.round(18*Math.min(4,at+1));
+function file(){const f=FILES[at];card.className='';card.innerHTML=`<div class="fh"><b></b><span>File ${at+1} of 4</span></div><div class="gr"></div><div id="ls"></div><div class="gr"></div>`;card.querySelector('b').textContent=f.n;
+ for(const l of f.l){const b=document.createElement('button');b.className='ln';b.setAttribute('aria-pressed',kept.has(l));b.innerHTML='<i></i><span></span><u><svg viewBox="0 0 12 12"><path d="M2 6.5 5 9.3 10 3"/></svg></u>';b.children[0].textContent=l.n;b.children[1].textContent=l.s;b.onclick=()=>{kept.has(l)?kept.delete(l):kept.add(l);b.setAttribute('aria-pressed',kept.has(l));buzz(8);meter()};$('ls').append(b)}
+ go.textContent=at<3?'Open the next file':'Finish reading';go.className='go';
+ $('cap').innerHTML=`Window <b>${pct()}%</b> full`;$('live').textContent=`File ${at+1} of 4, ${f.n}. Window ${pct()}% full.`;
+ if(!calm)card.animate([{transform:'perspective(900px) translateY(26px) rotateX(-9deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}
+const away=()=>calm?0:card.animate([{transform:'none',opacity:1},{transform:'perspective(900px) translateY(-46px) rotateX(58deg) scale(.7)',opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).finished.then(a=>a.cancel());
+async function next(){if(busy)return;busy=1;buzz(12);await away();if(at<3){at++;file();drop(at);await wait(120);busy=0;return}
+ go.style.visibility='hidden';card.className='mid';card.innerHTML='<h2>The window is 72% full</h2><p>Your note replaces the files.</p>';$('ring').classList.add('hot');$('cap').innerHTML='Window <b>72%</b> full';buzz([14,60,14]);await wait(650);clear();buzz([6,40,6,40,6]);await wait(900);$('ring').classList.remove('hot');
+ const e=document.createElement('div');e.className='slip';e.id='slip';e.style.transform='translateZ(2px)';w.insertBefore(e,$('ring'));if(!calm)e.animate([{transform:'translateZ(150px)',opacity:0},{transform:'translateZ(2px)',opacity:1}],{duration:420,easing:'cubic-bezier(.4,0,.6,1)'});
+ $('cap').innerHTML='Only <b>your note</b> is left';await wait(450);go.style.visibility='';end();busy=0}
+const need=()=>FILES.flatMap((f,i)=>f.l.filter(l=>l.q).map(l=>({l,i})));
+function end(){const N=need(),k=N.filter(o=>kept.has(o.l)).length,miss=N.filter(o=>!kept.has(o.l)),files=new Set(miss.map(o=>o.i)).size;
+ $('in').textContent='The files are gone. The task now needs six of the values that were in them.';
+ card.className='end';card.innerHTML=`<h2>${redo?`All six, after opening ${redo} file${redo>1?'s':''} again`:k==6?'Your note has all six':k?`Your note has ${k} of the six`:'Your note has none of the six'}</h2><ul class="b"></ul>`;
+ for(const {l} of N){const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('em');a.textContent=l.q;const h=kept.has(l);b.textContent=h||redo?l.v:'not in your note';b.className=h?'':redo?'re':'no';li.append(a,b);card.querySelector('ul').append(li)}
+ if(redo)card.insertAdjacentHTML('beforeend',`<p class="fn">The agent often had to do this too. On the three long-reading tasks, its average run went from 398 to 519 seconds, and six of nine runs ran out of time.</p>`);
+ const again=miss.length&&!redo;go.style.display=again?'':'none';go.textContent=`Open ${files} file${files>1?'s':''} again`;
+ go.onclick=async()=>{if(busy)return;busy=1;buzz(12);redo=files;for(const i of new Set(miss.map(o=>o.i))){drop(i);buzz(10);await wait(330)}$('cap').innerHTML=`Window <b>${18*files}%</b> full again`;await wait(300);end();busy=0};
+ if(!redo){$('res').innerHTML=`<div class="cmp"><h2>The model kept none of them in six tries</h2><div class="gr2"><span>You</span><div class="g">${N.map(o=>`<i class="${kept.has(o.l)?'k':''}"></i>`).join('')}</div>${[1,2,3,4,5,6].map(i=>`<span>Summary ${i}</span><div class="g">${'<i></i>'.repeat(6)}</div>`).join('')}</div></div>
+ <div class="cmp"><h2>Its summary had room for all six</h2><div class="sc"><i></i></div><div class="sl"><b>Six values: about 26 tokens</b><span>Limit: 400</span></div><p class="fn">In the logs, the model often went on writing the last file listing instead of a summary, until the 400 tokens were used up.</p></div>
+ <p class="fn w">Your reading was easier: ${FILES.flatMap(f=>f.l).length} short lines, not thousands of tokens. The six values and the model's results are from the test. The files here were written for this page.</p><button class="go q">Start over</button>`;$('res').lastChild.onclick=()=>{buzz(10);start()}}
+ $('live').textContent=`Your note has ${k} of the six values. The model's six summaries had none.`;
+ if(!calm&&!redo)for(const c of [card,$('res')])c.animate([{transform:'translateY(18px)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'ease-out'});if(!redo)buzz(k==6?[10,50,18]:10)}
+function start(){at=0;kept=new Set;redo=0;busy=0;(sheets||[]).forEach(e=>e.remove());$('slip')?.remove();sheets=[];$('in').textContent=INTRO;go.onclick=next;go.style.display='';$('res').innerHTML='';meter();file();drop(0)}
+const INTRO=$('in').textContent;start();
+if(parent!==window)new ResizeObserver(()=>parent.postMessage({type:'embed-height',id:'memory',height:Math.ceil(document.body.getBoundingClientRect().height)},'*')).observe(document.body);
+</script></body></html>
