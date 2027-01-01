@@ -6,6 +6,7 @@
 
 - [24 lines in six dimensions: a better answer to an open packing problem](https://shivanggoria.vercel.app/24-lines/): How far apart can 24 lines through one point be? This arrangement in six complex dimensions scores 0.365942, the record in the public Game of Sloanes table since 29 December 2026. Solve a small version by hand, then check the result.
 - [How often do two scientific papers print the same table?](https://shivanggoria.vercel.app/same-numbers/): The tables of 510,000 scientific papers, compared by computer. 1,466 pairs share runs of the same numbers. How the search works, and how much is chance.
+- [On a laptop CPU, an 8-bit KV cache made llama.cpp 37% slower](https://shivanggoria.vercel.app/8-bit-kv-cache-cpu/): The q8_0 KV cache halves memory, but on a Ryzen AI 9 laptop it wrote 2.83 tokens a second at 16,384 tokens, against 4.47 with the default. How to test yours, and a patch that reaches 10.44.
 - [Summaries Stopped My Laptop's AI Agent Crashing, but They Lost 85% of the Facts](https://shivanggoria.vercel.app/context-compaction-local-ai-agent/): Context compaction stopped my local AI agent crashing: 10 of 24 runs down to 0. But its summaries kept only 19 of 123 exact facts. 72 runs, with data.
 
 ## Tools

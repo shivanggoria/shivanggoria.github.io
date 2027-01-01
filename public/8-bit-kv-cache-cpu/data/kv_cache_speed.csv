@@ -1,0 +1,13 @@
+kv_type,depth_tokens,build,commit,median_tokens_per_second
+q8_0,8192,llama.cpp,ef5421c58,4.79
+q8_0,8192,PR 35128,bf0f394bd,6.38
+q8_0,8192,PR 35128 + q8_0 reader,256aa010b,12.56
+q8_0,16384,llama.cpp,ef5421c58,2.83
+q8_0,16384,PR 35128,bf0f394bd,3.65
+q8_0,16384,PR 35128 + q8_0 reader,256aa010b,10.44
+f16,8192,llama.cpp,ef5421c58,7.90
+f16,8192,PR 35128,bf0f394bd,10.66
+f16,8192,PR 35128 + q8_0 reader,256aa010b,10.29
+f16,16384,llama.cpp,ef5421c58,4.47
+f16,16384,PR 35128,bf0f394bd,7.94
+f16,16384,PR 35128 + q8_0 reader,256aa010b,8.07
