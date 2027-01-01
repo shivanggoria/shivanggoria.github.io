@@ -117,7 +117,7 @@ function best(la,lo,now=Date.now()){const alt=t=>{const d=t/864e5-10957.5,h=(280
  let b=null;for(let t=now;t<now+864e5;t+=3e5)if(sun(t)<-12){const a=alt(t);if(!b||a>b.a)b={a,t}}return b}
 function tonight(){const n=$('city').value,[la,lo,tz]=CITY[n],b=best(la,lo),S=$('sky');if(!b||b.a<3){S.textContent=`It doesn’t clear the horizon in a dark sky from ${n} now.`;return}
  const T=new Date(Math.round(b.t/9e5)*9e5).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:tz}),d=280.46061837+360.98564736629*(b.t/864e5-10957.5)+lo,h=((d*rad-RA)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI,az=(Math.atan2(-Math.cos(DE)*Math.sin(h),Math.sin(DE)*Math.cos(la*rad)-Math.cos(DE)*Math.cos(h)*Math.sin(la*rad))/rad+360)%360,dir=b.a>84?'almost straight up':['north','north-east','east','south-east','south','south-west','west','north-west'][Math.round(az/45)%8],fist=Math.round(b.a/5)/2;
- S.textContent=b.a>84?`At about ${T}, look almost straight up.`:`At about ${T}, look ${dir}, ${Math.round(b.a)}° above the horizon. That’s about ${fist} fists held out at arm’s length.`}
+ S.textContent=b.a>84?`At about ${T}, look almost straight up.`:`At about ${T}, look ${dir}, ${Math.round(b.a)}° above the horizon. That’s about ${fist===1?'one fist':fist===.5?'half a fist':fist+' fists'} held out at arm’s length.`}
 for(const k in CITY){const o=document.createElement('option');o.textContent=k;$('city').append(o)}try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone,k=Object.keys(CITY).find(k=>CITY[k][2]===z);if(k)$('city').value=k}catch(e){}$('city').onchange=tonight;tonight();
 size();set(0);addEventListener('resize',size);
 Promise.all(IM.slice(0,2).map(m=>m.decode?m.decode().catch(()=>{}):0)).then(()=>ready=1);

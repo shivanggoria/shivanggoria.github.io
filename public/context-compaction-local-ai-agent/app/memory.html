@@ -19,7 +19,7 @@ main{display:grid;gap:0 28px;margin-top:10px}#side{position:relative}
 .fh{display:flex;justify-content:space-between;gap:10px;padding:0 16px 8px;font-size:14px;color:var(--soft)}.fh b{font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
 .gr{height:22px;margin:0 16px 0 52px;background:repeating-linear-gradient(#0000 0 6px,#d3dff2 6px 11px);-webkit-mask:linear-gradient(90deg,#000 60%,#0000);mask:linear-gradient(90deg,#000 60%,#0000);opacity:.8}
 .ln{display:grid;grid-template-columns:24px 1fr 22px;gap:12px;width:100%;min-height:46px;align-items:center;border:0;background:none;text-align:left;padding:7px 14px 7px 16px;font:500 14.5px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);cursor:pointer;transition:background .15s;overflow-wrap:anywhere}
-.ln i{font-style:normal;color:#8397b5;font-size:12.5px;text-align:right}.ln u{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #92abd0;display:grid;place-items:center;transition:.18s}.ln u svg{width:12px;stroke:#fff;fill:none;stroke-width:2.6;opacity:0}
+.ln i{font-style:normal;color:#566b8c;font-size:12.5px;text-align:right}.ln u{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #92abd0;display:grid;place-items:center;transition:.18s}.ln u svg{width:12px;stroke:#fff;fill:none;stroke-width:2.6;opacity:0}
 .ln:hover{background:#e8f0fe}.ln[aria-pressed=true]{background:#dbe6ff}.ln[aria-pressed=true] u{background:var(--acc);box-shadow:none;transform:scale(1.08)}.ln[aria-pressed=true] svg{opacity:1}
 .note{margin-top:12px}.nh{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}.nh b{color:var(--ink)}
 .bar{height:8px;border-radius:4px;background:#a9c1e8;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;min-width:0;background:var(--acc);width:0;transition:width .35s}
@@ -61,7 +61,7 @@ function file(){const f=FILES[at];card.className='';card.innerHTML=`<div class="
  $('cap').innerHTML=`Window <b>${pct()}%</b> full`;$('live').textContent=`File ${at+1} of 4, ${f.n}. Window ${pct()}% full.`;
  if(!calm)card.animate([{transform:'perspective(900px) translateY(26px) rotateX(-9deg)',opacity:0},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'})}
 const away=()=>calm?0:card.animate([{transform:'none',opacity:1},{transform:'perspective(900px) translateY(-46px) rotateX(58deg) scale(.7)',opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'}).finished.then(a=>a.cancel());
-async function next(){if(busy)return;busy=1;buzz(12);await away();if(at<3){at++;file();drop(at);await wait(500);busy=0;return}
+async function next(){if(busy)return;busy=1;buzz(12);await away();if(at<3){at++;file();drop(at);await wait(120);busy=0;return}
  go.style.visibility='hidden';card.className='mid';card.innerHTML='<h2>The window is 72% full</h2><p>Your note replaces the files.</p>';$('ring').classList.add('hot');$('cap').innerHTML='Window <b>72%</b> full';buzz([14,60,14]);await wait(650);clear();buzz([6,40,6,40,6]);await wait(900);$('ring').classList.remove('hot');
  const e=document.createElement('div');e.className='slip';e.id='slip';e.style.transform='translateZ(2px)';w.insertBefore(e,$('ring'));if(!calm)e.animate([{transform:'translateZ(150px)',opacity:0},{transform:'translateZ(2px)',opacity:1}],{duration:420,easing:'cubic-bezier(.4,0,.6,1)'});
  $('cap').innerHTML='Only <b>your note</b> is left';await wait(450);go.style.visibility='';end();busy=0}

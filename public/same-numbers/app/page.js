@@ -14,9 +14,9 @@ if(part){D.documentElement.classList.add('embed');for(const s of['tables','odds'
 const H=DEMO['honey-from-five-hills'],HEAD=['','Shop A','Shop B','Shop C','Shop D','Shop E'],LAB=['Loaves per day','Queue, minutes','Flour, kg','Oven, minutes','Sold by noon','Left at night'];
 let mode='demo',rows=false,cols=true,lit=false,last=null,token=0,busy=false;
 // a fixed order of cells and of new last digits, so the slider moves smoothly and can be undone
-let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const CELLS=[...Array(30).keys()].map(i=>[rnd(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const CELLS=[...Array(30).keys()].map(i=>[rnd(),i]).sort((a,b)=>a[0]-b[0]); for(const c of [22,9]){const k=CELLS.findIndex(x=>x[1]===c);CELLS.unshift(...CELLS.splice(k,1))}for(let k=0;k<30;k++)CELLS[k]=CELLS[k][1];
 const RO=[3,0,5,2,4,1],CO=[3,1,5,2,4];let TA=[],TB=[];
-const value=(i,j,n)=>{const s=H[i+1][j],c=i*5+j-1,at=CELLS.indexOf(c);if(at>=n)return s;const d=+s.slice(-1);return s.slice(0,-1)+((d+3+c%4)%10||9)};
+const value=(i,j,n)=>{const s=H[i+1][j],c=i*5+j-1,at=CELLS.indexOf(c);if(at>=n)return s;const d=+s.slice(-1);return s.slice(0,-1)+(c===9?7:c===22?1:(d+3+c%4)%10||9)};
 const orderR=()=>rows?RO:[0,1,2,3,4,5],orderC=()=>cols?CO:[1,2,3,4,5];
 // cells from a spreadsheet come with tabs; a CSV has commas, which must not be taken for thousands
 const csvRows=s=>{const R=[];let r=[],c='',q=0;for(let i=0;i<s.length;i++){const x=s[i];if(q){if(x==='"')s[i+1]==='"'?(c+='"',i++):q=0;else c+=x}else if(x==='"'&&!c)q=1;else if(x===','){r.push(c);c=''}else if(x==='\n'||x==='\r'){if(x==='\r'&&s[i+1]==='\n')i++;r.push(c);R.push(r);r=[];c=''}else c+=x}r.push(c);R.push(r);return R.filter(r=>r.some(c=>c.trim()))};

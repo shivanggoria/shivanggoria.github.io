@@ -62,7 +62,7 @@ footer{padding:22px max(5vw,18px) 40px;font-size:14px;color:var(--soft);backgrou
 
 <section id="fj"><canvas id="land" role="img" aria-label="Dickson Fjord in 3D, from real heights and satellite photographs. A mountain top falls into the water, and the water swings from one wall to the other"></canvas><canvas id="ink" aria-hidden="true"></canvas>
 <div id="fjt"><h2>A wave was trapped in this fjord</h2><p class="lead">A mountain top above Dickson Fjord broke off, 25 million cubic metres of it. The splash ran 200 metres up the shore. Then the water kept swinging from wall to wall.</p></div>
-<div id="fjb"><div class="btns"><button id="fall" type="button">Let it fall</button><button id="tall" class="q" type="button" aria-pressed="false">Real wave height</button></div><p class="lab" id="fjn" style="color:#b9d0cd"></p></div></section>
+<div id="fjb"><div class="btns"><button id="fall" type="button">Let it fall</button><button id="tall" class="q" type="button">Real wave height</button></div><p class="lab" id="fjn" style="color:#b9d0cd"></p></div></section>
 
 <section class="sec" id="days"><div class="in"><h2>It took more than a week to fade</h2><p class="lead">This is the ground under California, with all 202 instruments added together and pointed at the fjord. The bright line is the wave in Greenland. The rest is the Earth’s ordinary noise.</p>
 <canvas id="spec" role="img" aria-label="Three days before to eleven days after. A bright line at one swing every 92 seconds starts on 16 September 2023 and fades over about a week"></canvas>
@@ -169,7 +169,7 @@ let cam=null;const see=(x,y,h)=>{const c=cam,dx=x-c.Cx,dy=y-c.Cy,z=dx*c.fx+dy*c.
 {const c=$('land');let x=null;c.onpointerdown=e=>{x=e.clientX;yaw0=yaw;c.setPointerCapture?.(e.pointerId)};c.onpointermove=e=>{if(x===null)return;yaw=Math.max(-26,Math.min(52,yaw0+(e.clientX-x)/c.clientWidth*70));landDirty=1};c.onpointerup=c.onpointercancel=()=>x=null}
 const note=()=>{$('fjn').textContent=fallT<0?'Dickson Fjord on 13 September 2023, three days before. Drag to look around.':fallT<4.5?'16 September 2023, 12:35 UTC':tall?'The swinging water is drawn 25 times taller and 20 times faster than it was, so that you can see it.':'This is the real height, about 7 metres. In a fjord 2.7 km wide it hardly shows, yet it shook the planet.'};
 let ran=0;$('fall').onclick=()=>{fallT=still?20:0;buzzed=0;landDirty=1;$('fall').textContent='Let it fall again';note();if(still)land()};let buzzed=0;
-$('tall').onclick=()=>{tall=!tall;$('tall').setAttribute('aria-pressed',!tall);$('tall').textContent=tall?'Real wave height':'Show it 25 times taller';landDirty=1;note();if(still)land()};
+$('tall').onclick=()=>{tall=!tall;$('tall').textContent=tall?'Real wave height':'Show it 25 times taller';landDirty=1;note();if(still)land()};
 /* ---- day by day ---- */
 const sp=Uint8Array.from(atob(D.sp.d),c=>c.charCodeAt(0));let specC=null;
 function specImg(){const{n,m}=D.sp,c=document.createElement('canvas');c.width=n;c.height=m;const g=c.getContext('2d'),I=g.createImageData(n,m);for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=Math.max(0,sp[i*m+j]/255-.16)/.84,k=((m-1-j)*n+i)*4,u=v**1.15;I.data[k]=lerp(12,255,Math.min(1,u*1.5));I.data[k+1]=lerp(53,226,u);I.data[k+2]=lerp(60,190,u*u);I.data[k+3]=255}g.putImageData(I,0,0);return c}

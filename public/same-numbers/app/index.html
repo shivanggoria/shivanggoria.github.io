@@ -51,7 +51,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 <div class="verdict" id="v"><div class="cnt" id="cnt"></div><b id="vt"></b><span id="vs"></span><div class="row" id="take" hidden><button id="tcopy">Copy the result</button><button id="tsave">Download the shared numbers (CSV)</button></div><div class="meter" aria-hidden="true"><div><i id="bar"></i></div><s></s></div></div>
 <p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
 <div class="row"><button id="sr" aria-pressed="false">Shuffle the rows</button><button id="sc" aria-pressed="true">Shuffle the columns</button><button id="honest" aria-pressed="false">Use two unrelated tables</button></div>
-<div class="controls" id="ec" style="--n:1"><label>Numbers changed: <output id="ov">2 of 30</output><input type="range" id="edit" min="0" max="30" value="2"></label></div>
+<div class="controls" id="ec" style="--n:1"><label>Numbers changed: <output id="ov">2 of 30</output><input type="range" id="edit" aria-label="Numbers changed, out of 30" min="0" max="30" value="2"></label></div>
 
 <p class="dim">The longer the bar, the less likely it is that chance made the match. Past the red line, it counts as a match. Two papers can share a table for an ordinary reason, such as the same authors or the same public data.</p></section>
 <section id="odds"><h2>How long until four numbers match by chance?</h2>
@@ -67,7 +67,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:700;min-height:44px;p
 <div class="lab"><canvas id="ring" role="img" aria-label="Surveys placed around a circle, with a line between every two that share a row"></canvas><div>
 <div class="out"><div><b id="p"></b>pairs compared</div><div><b id="l1"></b>share one row</div><div><b id="l2"></b>share two rows</div><div><b id="l3"></b>share three or more</div></div>
 <p class="eg" id="eg"></p>
-<div class="controls" style="--n:1"><label>Surveys: <output id="o1"></output><input type="range" id="r1" min="100" max="4000" step="100" value="3000"></label><label>People in each survey: <output id="o2"></output><input type="range" id="r2" min="60" max="600" step="20" value="100"></label></div>
+<div class="controls" style="--n:1"><label>Surveys: <output id="o1"></output><input type="range" id="r1" aria-label="Surveys" min="100" max="4000" step="100" value="3000"></label><label>People in each survey: <output id="o2"></output><input type="range" id="r2" aria-label="People in each survey" min="60" max="600" step="20" value="100"></label></div>
 <div class="row"><button class="go" id="go">Run it again</button></div></div></div>
 <p class="dim">Each question is one row of the survey's table. A row matches when the same number of people chose each answer. More people make a chance match rarer. Each line in the circle is one matching pair.</p></section>
-</main><script src="data.js"></script><script src="core.js"></script><script src="land.js"></script><script src="page.js?v=3"></script><script src="odds.js"></script></body></html>
+</main><script src="data.js"></script><script src="core.js"></script><script src="land.js"></script><script src="page.js?v=4"></script><script src="odds.js"></script></body></html>
